@@ -21,6 +21,7 @@ public class Player {
         ATTACKING,
         SPECIAL_ATTACKING
     }
+    private static final int NUM_TOOL_SLOTS = 3;
     // Physics
     private static double xPos = 7;
     private static double yPos = 8.5;
@@ -40,7 +41,7 @@ public class Player {
     private static int lastSpecialAttack = (int)System.currentTimeMillis() - 420;
     private static int lastHit = (int) System.currentTimeMillis() - 4200;
     private static double[] attackHitbox = new double[]{0, 0, 0, 0};
-    private static double[] hitbox = new double[] {0, 0, 0.8, 0.8};
+    private static double[] hitbox = new double[] {0.2, 0.2, 0.8, 0.8};
     private static PlayerState playerState = PlayerState.IDLE;
 
     private static double health = 500;
@@ -236,16 +237,13 @@ public class Player {
         int slotSize = (int)(100.0 * (double)viewportSize[2] / 1080.0);
         int barStartX = viewportSize[2] / 2 - slotSize * 5;
 
-        System.out.println("Key typed: " + e.getKeyCode() + ", " + Input.mouseInRect(new Rectangle(barStartX, viewportSize[3] - slotSize * 2, slotSize * 10, slotSize)));
-
         if(e.getKeyCode() >= 49 && e.getKeyCode() <= 57 
         && Input.mouseInRect(new Rectangle(barStartX, viewportSize[3] - slotSize * 2, slotSize * 10, slotSize))){
 
-            int slot = e.getKeyCode() - 49;
-            System.out.println("SLOT: slot");
-            
-            if(inventory.size() - 1 >= slot){
-                inventory.remove(slot);
+            int toolSlot = e.getKeyCode() - 49;
+            int inventorySlot = (int)((double)(Input.getMouseX() - barStartX) / (double)slotSize);
+            if(inventory.size() - 1 >= inventorySlot && toolSlot <= Player.NUM_TOOL_SLOTS){
+                if(CookingSystem.addIngredientToToolSlot(inventory.get(inventorySlot), toolSlot)) inventory.remove(inventorySlot);
             }
 
         }

@@ -26,6 +26,7 @@ public class CookingSystem {
     }
     public static void update(){
         cookingPot.update();
+        for(String[] i : toolSlots){}
     }
     public static void updateRequiringGL(GL2 gl){
         cookingPot.updateRequiringGL(gl);
@@ -53,6 +54,18 @@ public class CookingSystem {
     }
     public static void addIngredientToPot(String ingredient){
         cookingPot.addIngredient(ingredient);
+    }
+    /*
+        Adds ingredient to tool slot. Returns a boolean that states whether or not it was able to be placed in that slot.
+    */
+    public static boolean addIngredientToToolSlot(String ingredient, int slot){
+        for(int i = 0; i < toolSlots[slot].length; i++){
+            if(toolSlots[slot][i] == null){
+                toolSlots[slot][i] = ingredient;
+                return true;
+            }
+        }
+        return false;
     }
     public static int getNextAvailableID(){
         nextAvailableID ++;

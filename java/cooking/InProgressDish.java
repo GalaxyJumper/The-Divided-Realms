@@ -18,9 +18,7 @@ public class InProgressDish {
     private double qualityTotal = 0;
     private double qualityCount = 0;
 
-    private ArrayList<CookingEvent> cookingEvents = new ArrayList<CookingEvent>();
-
-    private int[] eventTimes;
+    private ArrayList<CookingEvent> cookingEventsStack = new ArrayList<CookingEvent>();
 
     private ArrayList<String> ingredients;
 

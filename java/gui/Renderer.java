@@ -316,24 +316,13 @@ public class Renderer {
         
         Renderer.textureQuad2D(gl2, images.getTexture("tentaclys"), viewportSize[2] - 220, 200, 220, 660);
         String[][] toolSlots = CookingSystem.getToolSlots();
-        toolSlots[0][1] = "slimebeesoup";
-        toolSlots[0][2] = "honey";
-        toolSlots[0][3] = "toastedbeewings";
-
-        
-        toolSlots[1][1] = "slimebeesoup";
-        toolSlots[1][2] = "honey";
-        toolSlots[1][3] = "beewing";
-
-        
-        toolSlots[2][1] = "slicedslime";
-        toolSlots[2][2] = "slimesandwich";
-        toolSlots[2][3] = "honey";
 
         for(int i = 0; i < toolSlots.length; i++){
             for(int k = 0; k < toolSlots[i].length; k++){
-                if(toolSlots[i][k] != null)
-                Renderer.textureQuad2D(gl2, images.getTexture(toolSlots[i][k]), viewportSize[2] - 220 + (int)(Math.sin(k + i) * 20), 240 + 220 * i + (int)(Math.cos(i + k) * 5), 80, 80);
+                if(toolSlots[i][k] != null){
+                    String imageName = (String) ItemData.getItemProperty(toolSlots[i][k], "image");
+                    Renderer.textureQuad2D(gl2, images.getTexture(imageName), viewportSize[2] - 220 + (int)(Math.sin(k + i) * 20), 240 + 220 * i + (int)(Math.cos(i + k) * 5), 80, 80);
+                }
             }
         }
         CookingSystem.updateRequiringGL(gl2);

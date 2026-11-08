@@ -12,4 +12,7 @@ public abstract class CookingEvent{
 
     public abstract double getFinishedQuality();
 
+    public static CookingEvent fromEventData(String eventData){
+
+    }
 }
