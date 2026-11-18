@@ -30,12 +30,13 @@ public class Input implements KeyListener, MouseListener{
         }
     }
 
-    public boolean getKey(int keyCode){
+    public static boolean getKey(int keyCode){
         return keys[keyCode];
     }
 
     @Override
     public void keyTyped(KeyEvent e) { 
+
     }
 
     @Override

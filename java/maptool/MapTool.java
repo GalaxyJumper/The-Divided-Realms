@@ -2,9 +2,6 @@ package maptool;
 
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.util.Scanner;
 
 import game.Player;
@@ -14,7 +11,6 @@ import gui.Camera;
 
 public class MapTool {
     private static boolean running = false;
-    private static int framesLastSecond = 0;
     public static int framesThisSecond = 0;
     private static long lastSecondTime = System.nanoTime();
     private static long now;
@@ -42,13 +38,12 @@ public class MapTool {
                                              // 1 second
                     if(now > lastSecondTime + 1000000000){
                         lastSecondTime = now;
-                        framesLastSecond = framesThisSecond;
                         framesThisSecond = 0;
                         //System.out.println(framesLastSecond);
                     }
                     Camera.update(currentChunkX * 10 + 5, currentChunkY * 10 + 5);
                     MapToolGUI.renderGame();
-                    Player.update(input);
+                    Player.update();
                     updateEditingPositions();
 
                     framesThisSecond ++;
@@ -71,111 +66,111 @@ public class MapTool {
     public static void updateEditingPositions(){
         wasMapEditied = false;
         if((int)System.currentTimeMillis() - lastKeyPress > 80){
-            if(input.getKey(KeyEvent.VK_LEFT)){
+            if(Input.getKey(KeyEvent.VK_LEFT)){
                 currentChunkX -= 1;
             }
             
-            if(input.getKey(KeyEvent.VK_RIGHT)){
+            if(Input.getKey(KeyEvent.VK_RIGHT)){
                 currentChunkX += 1;
             }
             
-            if(input.getKey(KeyEvent.VK_UP)){ 
+            if(Input.getKey(KeyEvent.VK_UP)){ 
                 currentChunkY -= 1;
             }
             
-            if(input.getKey(KeyEvent.VK_DOWN)){
+            if(Input.getKey(KeyEvent.VK_DOWN)){
                 currentChunkY += 1;
             }
             currentChunkX = (int)clamp(currentChunkX, 0, Map.currentMap().widthChunks - 1);
             currentChunkY = (int)clamp(currentChunkY, 0, Map.currentMap().heightChunks - 1);
         
-            if(input.getKey(KeyEvent.VK_A)){
+            if(Input.getKey(KeyEvent.VK_A)){
                 currentTileX -= 1;
             }
 
             
-            if(input.getKey(KeyEvent.VK_D)){
+            if(Input.getKey(KeyEvent.VK_D)){
                 currentTileX += 1;
             }
             
-            if(input.getKey(KeyEvent.VK_W)){ 
+            if(Input.getKey(KeyEvent.VK_W)){ 
                 currentTileY -= 1;
             }
             
-            if(input.getKey(KeyEvent.VK_S)){
+            if(Input.getKey(KeyEvent.VK_S)){
                 currentTileY += 1;
             }
             currentTileX = (int)clamp(currentTileX, 0, 9);
             currentTileY = (int)clamp(currentTileY, 0, 9);
 
-            if(input.getKey(KeyEvent.VK_R)){
+            if(Input.getKey(KeyEvent.VK_R)){
                 Map.currentMap().getChunk(currentChunkX, currentChunkY).editHeight(currentTileX, currentTileY, 1);
                 wasMapEditied = true;
             }
             
-            if(input.getKey(KeyEvent.VK_F)){
+            if(Input.getKey(KeyEvent.VK_F)){
                 Map.currentMap().getChunk(currentChunkX, currentChunkY).editHeight(currentTileX, currentTileY, -1);
                 wasMapEditied = true;
             }
-            if(input.getKey(KeyEvent.VK_T)){
+            if(Input.getKey(KeyEvent.VK_T)){
                 Map.currentMap().getChunk(currentChunkX, currentChunkY).editCliffHeight(currentTileX, currentTileY, 1);
                 wasMapEditied = true;
             }
-            if(input.getKey(KeyEvent.VK_G)){
+            if(Input.getKey(KeyEvent.VK_G)){
                 Map.currentMap().getChunk(currentChunkX, currentChunkY).editCliffHeight(currentTileX, currentTileY, -1);
                 wasMapEditied = true;
             }
-            if(input.getKey(KeyEvent.VK_ENTER)){
+            if(Input.getKey(KeyEvent.VK_ENTER)){
                 MapToolGUI.toggleTileMenu();
             }
-            if(input.getKey(KeyEvent.VK_S) && input.getKey(KeyEvent.VK_CONTROL)){
+            if(Input.getKey(KeyEvent.VK_S) && Input.getKey(KeyEvent.VK_CONTROL)){
                 Map.currentMap().saveMap();
             }
             
             lastKeyPress = (int)System.currentTimeMillis();
         }
         
-        if(input.getKey(KeyEvent.VK_SPACE)){
+        if(Input.getKey(KeyEvent.VK_SPACE)){
             Map.currentMap().getChunk(currentChunkX, currentChunkY).editTile(currentTileX, currentTileY, currentTileType);
             wasMapEditied = true;
             System.out.println("Edited tile at chunk (" + currentChunkX + ", " + currentChunkY + ") and tile (" + currentTileX + ", " + currentTileY + ") to type: " + currentTileType);
         }
 
-        if(input.getKey(KeyEvent.VK_NUMPAD1)){
+        if(Input.getKey(KeyEvent.VK_NUMPAD1)){
             Map.currentMap().getChunk(currentChunkX, currentChunkY).editCliffDirection(currentTileX, currentTileY, "sw");
             wasMapEditied = true;
         }
         
-        if(input.getKey(KeyEvent.VK_NUMPAD2)){
+        if(Input.getKey(KeyEvent.VK_NUMPAD2)){
             Map.currentMap().getChunk(currentChunkX, currentChunkY).editCliffDirection(currentTileX, currentTileY, "s");
             wasMapEditied = true;
         }
-        if(input.getKey(KeyEvent.VK_NUMPAD3)){
+        if(Input.getKey(KeyEvent.VK_NUMPAD3)){
             Map.currentMap().getChunk(currentChunkX, currentChunkY).editCliffDirection(currentTileX, currentTileY, "se");
             wasMapEditied = true;
         }
-        if(input.getKey(KeyEvent.VK_NUMPAD6)){
+        if(Input.getKey(KeyEvent.VK_NUMPAD6)){
             Map.currentMap().getChunk(currentChunkX, currentChunkY).editCliffDirection(currentTileX, currentTileY, "e");
             wasMapEditied = true;
         }
-        if(input.getKey(KeyEvent.VK_NUMPAD9)){
+        if(Input.getKey(KeyEvent.VK_NUMPAD9)){
             Map.currentMap().getChunk(currentChunkX, currentChunkY).editCliffDirection(currentTileX, currentTileY, "ne");
             wasMapEditied = true;
         }
-        if(input.getKey(KeyEvent.VK_NUMPAD8)){
+        if(Input.getKey(KeyEvent.VK_NUMPAD8)){
             Map.currentMap().getChunk(currentChunkX, currentChunkY).editCliffDirection(currentTileX, currentTileY, "n");
             wasMapEditied = true;
         }
-        if(input.getKey(KeyEvent.VK_NUMPAD7)){
+        if(Input.getKey(KeyEvent.VK_NUMPAD7)){
             Map.currentMap().getChunk(currentChunkX, currentChunkY).editCliffDirection(currentTileX, currentTileY, "nw");
             wasMapEditied = true;
         }
-        if(input.getKey(KeyEvent.VK_NUMPAD4)){
+        if(Input.getKey(KeyEvent.VK_NUMPAD4)){
             Map.currentMap().getChunk(currentChunkX, currentChunkY).editCliffDirection(currentTileX, currentTileY, "w");
             wasMapEditied = true;
         }
         
-        if(input.getKey(KeyEvent.VK_NUMPAD5)){
+        if(Input.getKey(KeyEvent.VK_NUMPAD5)){
             Map.currentMap().getChunk(currentChunkX, currentChunkY).editCliffDirection(currentTileX, currentTileY, "none");
             wasMapEditied = true;
         }

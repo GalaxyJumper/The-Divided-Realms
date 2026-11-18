@@ -4,8 +4,9 @@ import java.util.Arrays;
 
 import cooking.CookingSystem;
 import cooking.ItemData;
-import cooking.CookingPot;
+import cooking.cookingEvents.StirEvent;
 
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 
 import game.Input;
@@ -31,6 +32,7 @@ public class GameLoop {
     private static double lastFrameTimes[] = new double[] {System.nanoTime(), System.nanoTime(), System.nanoTime()};
     private static ArrayList<Enemy> enemies = new ArrayList<Enemy>();
 
+
     public static double deltaTime = 1;
     public static void start () {
         Thread thread = new Thread() {
@@ -44,6 +46,7 @@ public class GameLoop {
                 
                 input = new Input();
                 Renderer.init();
+                CookingSystem.setup();
                 
                 for(int i = 0; i < 25; i++){
                     enemies.add(new Slime(5 + Math.random() * 10, 5 + Math.random() * 10));
@@ -101,9 +104,8 @@ public class GameLoop {
                         }
                     }
                     CookingSystem.update();
-                    
                     Renderer.renderGame();
-                    Player.update(input);
+                    Player.update();
                     framesThisSecond ++;
                     lastFrameTimes[2] = lastFrameTimes[1];
                     lastFrameTimes[1] = lastFrameTimes[0];

@@ -8,28 +8,35 @@ import org.json.simple.JSONArray;
 
 import com.jogamp.opengl.GL2;
 
+import cooking.cookingEvents.AddIngredientEvent;
+import cooking.cookingEvents.StirEvent;
+import cooking.cookingEvents.TimedHitEvent;
+
 public class CookingSystem {
 
     private static int nextAvailableID = 0;
 
-    ArrayList<InProgressDish> inProgressDishes = new ArrayList<InProgressDish>();
+    private static ArrayList<InProgressDish> inProgressDishes = new ArrayList<InProgressDish>();
 
-    private static CookingPot cookingPot = new CookingPot(21,11);
+    private static StirEvent timedHit = new StirEvent(0, 8, 13000);
 
     // Slot 1: pan
     // Slot 2: pot
     // Slot 3: cutting board
+
     private static String[][] toolSlots = new String[3][5];
 
     public static void setup(){
-
+        inProgressDishes.add(new InProgressDish("Slime sandwich"));
     }
+
     public static void update(){
-        cookingPot.update();
-        for(String[] i : toolSlots){}
+        for(InProgressDish d : inProgressDishes){
+            d.update();
+        }
     }
     public static void updateRequiringGL(GL2 gl){
-        cookingPot.updateRequiringGL(gl);
+
     }
     
 
@@ -48,12 +55,6 @@ public class CookingSystem {
             }
         }
         return null;
-    }
-    public static CookingPot getCookingPot(){
-        return cookingPot;
-    }
-    public static void addIngredientToPot(String ingredient){
-        cookingPot.addIngredient(ingredient);
     }
     /*
         Adds ingredient to tool slot. Returns a boolean that states whether or not it was able to be placed in that slot.
@@ -74,4 +75,8 @@ public class CookingSystem {
     public static String[][] getToolSlots() {
         return toolSlots;
     }
+    public static String[] getIngredientsInSlot(int toolSlot){
+        return toolSlots[toolSlot];
+    }
+    
 }

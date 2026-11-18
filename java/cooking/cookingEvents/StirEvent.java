@@ -1,78 +1,70 @@
 package cooking.cookingEvents;
 
-import java.awt.MouseInfo;
-import java.awt.event.MouseAdapter;
-import java.util.InputMismatchException;
-import java.util.Scanner;
+import java.awt.Graphics2D;
+import java.awt.event.KeyEvent;
 
-import com.jogamp.opengl.GL2;
-
-import cooking.CookingPot;
 import game.Input;
-import gui.Renderer;
 
 public class StirEvent extends CookingEvent{
-    
-    double currentTotalAngle = 0;
 
-    double reqTotalAngle;
+    private int tapCount = 0;
+    private int reqTaps;
+    private int[] keyCodes;
+    private boolean[] keyStates = {false, false};
+    private int currentKey;
+    private int toolSlot;
+    private int key1dex;
+    private int key2dex;
+    private final int[] validKeyCodes = {KeyEvent.VK_Z, KeyEvent.VK_X, KeyEvent.VK_C, KeyEvent.VK_V};
 
-    double mouseX = 0;
-    double mouseY = 0;
-    double pMouseX = 0;
-    double pMouseY = 0;
+    public StirEvent(int toolSlot, int numTaps, int delayBefore){
+        this.toolSlot = toolSlot;
+        this.reqTaps = numTaps;
+        // Get two random integers, the second one higher than the first.
+        key1dex = (int)(Math.random() * 2d);
+        key2dex = key1dex + (int)(Math.random() * (2.0 - (double)key1dex) + 1);
 
-    CookingPot cookingPot;
+        keyCodes = new int[] {validKeyCodes[key1dex], validKeyCodes[key2dex]};
 
-    double quality = 0;
-    boolean complete = false;
+        currentKey = keyCodes[0];
 
-    public StirEvent(double reqTotalAngle, CookingPot cookingPot){
-        super();
-        this.reqTotalAngle = reqTotalAngle;
-        this.cookingPot = cookingPot;
+        reqTaps = (int)(Math.random() * 5) + 3;
     }
-    // Runs every frame and calculates currentTotalAngle.
     @Override
     public void update() {
-        
-        mouseX = Input.getMouseX();
-        mouseY = Input.getMouseY();
-
-        int anchorX = cookingPot.getXOnScreen();
-        int anchorY = cookingPot.getYOnScreen();
-
-
-        
-
-        double dTheta = Math.atan2(mouseY - anchorY, mouseX - anchorX) - Math.atan2(pMouseY - anchorY, pMouseX - anchorX);
-
-        if(dTheta > Math.PI){
-            dTheta = Math.atan2(mouseY - 200, mouseX - 200) - Math.atan2(pMouseY - 200, pMouseX - 200);
+        System.out.println("ARR");
+        for(int i = 0; i < keyCodes.length; i++){
+            // If key is newly pressed
+            if(Input.getKey(keyCodes[i]) && !keyStates[i]){
+                keyStates[i] = true;
+                
+                if(keyCodes[i] == currentKey){
+                    currentKey = (currentKey == keyCodes[0])? keyCodes[1] : keyCodes[0]; // swap currentKey
+                    tapCount ++;
+                }
+            }
+            // If key is not pressed
+            if(!Input.getKey(keyCodes[i])){
+                keyStates[i] = false;
+            }
         }
-        if(dTheta < -Math.PI){
-            dTheta = Math.atan2(mouseY - 200, mouseX - 200) - Math.atan2(pMouseY - 200, pMouseX - 200);
-        }
-
-        pMouseX = mouseX;
-        pMouseY = mouseY;
-        currentTotalAngle += Math.toDegrees(dTheta);
-
-        quality = currentTotalAngle / reqTotalAngle;
-
-        if(Math.abs(currentTotalAngle) > reqTotalAngle){
-            complete = true;
-        }
-
-    }
+    }   
 
     @Override
     public boolean isFinished() {
-        return Math.abs(currentTotalAngle) > reqTotalAngle;
+        return tapCount >= reqTaps;
     }
-    // Returns a double 0 to 1 indicating the amount of stirring completed
+
     @Override
     public double getFinishedQuality() {
-        return quality;
+        return (double)tapCount / (double) reqTaps;
+    }
+    @Override
+    public void drawUI(Graphics2D g) {
+        
+    }
+    @Override 
+    public String toString(){
+        return super.toString() + " and taps " + tapCount + "/" + reqTaps + " and keys " + key1dex + ", " + key2dex;
     }
 }

@@ -1,16 +1,12 @@
 package game;
-import java.awt.MouseInfo;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
-import java.util.Arrays;
 
 import com.jogamp.opengl.GL2;
-import com.jogamp.opengl.glu.GLU;
 
 import cooking.CookingSystem;
-import gui.Camera;
 import gui.Renderer;
 
 public class Player {
@@ -50,51 +46,51 @@ public class Player {
     private static ArrayList<String> inventory = new ArrayList<String>();
 
 
-    public static void update(Input input){
+    public static void update(){
 
         /////// MOVEMENT
         
         // Base movement
-        if(input.getKey(KeyEvent.VK_W)){
+        if(Input.getKey(KeyEvent.VK_W)){
             yVel -= 0.015 * GameLoop.deltaTime;
             yDir = -1;
         }
         
-        if(input.getKey(KeyEvent.VK_A)){
+        if(Input.getKey(KeyEvent.VK_A)){
             xVel -= 0.015 * GameLoop.deltaTime;
             xDir = -1;
         }
         
-        if(input.getKey(KeyEvent.VK_S)){
+        if(Input.getKey(KeyEvent.VK_S)){
             yVel += 0.015 * GameLoop.deltaTime;
             yDir = 1;
         }
         
-        if(input.getKey(KeyEvent.VK_D)){
+        if(Input.getKey(KeyEvent.VK_D)){
             xVel += 0.015 * GameLoop.deltaTime;
             xDir = 1;
         }
 
         // Dashing logic & cooldown
-        if(input.getKey(KeyEvent.VK_SHIFT) && (int) System.currentTimeMillis() - lastDash > 1000){
+        if(Input.getKey(KeyEvent.VK_SHIFT) && (int) System.currentTimeMillis() - lastDash > 1000){
             double xAdd = 0;
             double yAdd = 0;
-            if(input.getKey(KeyEvent.VK_W)){
+            if(Input.getKey(KeyEvent.VK_W)){
                 yAdd -= 0.2;
                 yDir = -1;
             }
             
-            if(input.getKey(KeyEvent.VK_A)){
+            if(Input.getKey(KeyEvent.VK_A)){
                 xAdd -= 0.2;
                 xDir = -1;
             }
             
-            if(input.getKey(KeyEvent.VK_S)){
+            if(Input.getKey(KeyEvent.VK_S)){
                 yAdd += 0.2;
                 yDir = 1;
             }
             
-            if(input.getKey(KeyEvent.VK_D)){
+            if(Input.getKey(KeyEvent.VK_D)){
                 xAdd += 0.2;
                 xDir = 1;
             }
@@ -115,13 +111,8 @@ public class Player {
             //Sounds.playSound("Roll");
         }
                 // Dashing logic & cooldown
-        if(input.getKey(KeyEvent.VK_SPACE) && (int) System.currentTimeMillis() - lastBlock > 1000){
+        if(Input.getKey(KeyEvent.VK_SPACE) && (int) System.currentTimeMillis() - lastBlock > 1000){
             lastBlock = (int) System.currentTimeMillis();
-
-            //Sounds.playSound("Blocking");
-        }
-        if(input.getKey(KeyEvent.VK_ENTER) && GameLoop.dist(Player.getxPos(), Player.getyPos(), CookingSystem.getCookingPot().getXPos(), CookingSystem.getCookingPot().getYPos()) < 3){
-            CookingSystem.getCookingPot().startCooking();
 
             //Sounds.playSound("Blocking");
         }
@@ -190,26 +181,6 @@ public class Player {
     }
     
     public static void handleMouseClick(MouseEvent e) {
-
-        int[] viewportSize = Renderer.getViewportSize();
-        double slotSize = 100.0 * (double)viewportSize[2] / 1080.0;
-        double barStartX = viewportSize[2] / 2 - slotSize * 5;
-
-        if(e.getButton() == MouseEvent.BUTTON1
-        && e.getX() > barStartX 
-        && e.getX() < barStartX + slotSize * 10 
-        && e.getY() > viewportSize[3] - 50 - slotSize 
-        && e.getY() < viewportSize[3] - 50 
-        && GameLoop.dist(Player.getxPos(), Player.getyPos(), CookingSystem.getCookingPot().getXPos(), CookingSystem.getCookingPot().getYPos()) < 3
-        ){
-
-            int inventorySlot = (int)((e.getX() - barStartX) / slotSize);
-            CookingSystem.addIngredientToPot(Player.getInventorySlot(inventorySlot));
-            System.out.println(CookingSystem.getCookingPot().getIngredients().size());
-            inventory.remove(inventorySlot);
-
-            return;
-        }
         
         if(e.getButton() == MouseEvent.BUTTON1){
             xVel += xAdd * GameLoop.deltaTime;
@@ -246,6 +217,12 @@ public class Player {
                 if(CookingSystem.addIngredientToToolSlot(inventory.get(inventorySlot), toolSlot)) inventory.remove(inventorySlot);
             }
 
+        }
+        if(e.getKeyCode() == KeyEvent.VK_Y){
+            inventory.add("Sliced slime");
+        }
+        if(e.getKeyCode() == KeyEvent.VK_Y){
+            inventory.add("Slime jelly");
         }
     }
     public static PlayerState getState(){

@@ -1,8 +1,6 @@
 package gui;
 import com.jogamp.common.nio.Buffers;
 import com.jogamp.nativewindow.WindowClosingProtocol.WindowClosingMode;
-import com.jogamp.nativewindow.util.Point;
-import com.jogamp.newt.event.WindowEvent;
 import com.jogamp.opengl.GL;
 import com.jogamp.opengl.GL2;
 import com.jogamp.opengl.GLAutoDrawable;
@@ -15,20 +13,10 @@ import com.jogamp.opengl.util.texture.Texture;
 import com.jogamp.opengl.util.texture.TextureCoords;
 import com.jogamp.opengl.util.texture.awt.AWTTextureIO;
 
-import cooking.CookingPot;
-import cooking.CookingSystem;
-import cooking.ItemData;
-import enemies.Bee;
-import enemies.Enemy;
-import enemies.Slime;
-import game.Chunk;
-import game.FastNoise;
-import game.GameLoop;
-import game.Map;
-import game.Player;
-import gui.Animation;
-import gui.Camera;
-import gui.Images;
+import cooking.*;
+import enemies.*;
+import game.*;
+import gui.*;
 
 import java.awt.AlphaComposite;
 import java.awt.Color;
@@ -38,13 +26,10 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.Transparency;
-import java.awt.desktop.SystemEventListener;
-import java.awt.event.WindowAdapter;
 import java.awt.event.WindowListener;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 public class Renderer {
@@ -57,8 +42,6 @@ public class Renderer {
     static Images images;
 
     static FastNoise noise = new FastNoise(5);
-
-    static double startTime = (double)System.currentTimeMillis();
 
     static final Frame frame = new Frame( "Divided Realms Re-attempt" );
 
@@ -123,31 +106,26 @@ public class Renderer {
 
             @Override
             public void windowClosed(java.awt.event.WindowEvent e) {
-                // TODO Auto-generated method stub
                 
             }
 
             @Override
             public void windowDeactivated(java.awt.event.WindowEvent e) {
-                // TODO Auto-generated method stub
                 
             }
 
             @Override
             public void windowDeiconified(java.awt.event.WindowEvent e) {
-                // TODO Auto-generated method stub
                 
             }
 
             @Override
             public void windowIconified(java.awt.event.WindowEvent e) {
-                // TODO Auto-generated method stub
                 
             }
 
             @Override
             public void windowOpened(java.awt.event.WindowEvent e) {
-                // TODO Auto-generated method stub
                 
             }
         });
@@ -289,8 +267,6 @@ public class Renderer {
             new float[] {12.8f, 1.3f, 12.2f}
         ); 
         // End tree --------------------------------
-
-        renderCookingPot(gl2, CookingSystem.getCookingPot());
 
         // double[] hitbox = Player.getAttackHitbox();
         // Renderer.textureQuad(gl2, 
@@ -436,6 +412,7 @@ public class Renderer {
         }
         // Determine regular attack hitbox and special attack hitbox
         if(Player.getState() == Player.PlayerState.ATTACKING || Player.getLastAttack() + 200 > (int)System.currentTimeMillis()){
+            // TODO: vector class?
             double[] hitboxCenter = new double[]{
                 Player.getAttackHitbox()[0] + 1,
                 Player.getAttackHitbox()[1] + 1
@@ -504,109 +481,10 @@ public class Renderer {
 
     }
 
-    public static void renderCookingPot(GL2 gl2, CookingPot pot){
-        float cookingPotX = pot.getXPos();
-        float cookingPotY = pot.getYPos();
-        Renderer.textureQuad(gl2, 
-            images.getTexture("potshadow"),
-            new float[] {23.75f, 0f, 14.2f}, //br
-            new float[] {20.25f, 0f, 14.2f}, //bl
-            new float[] {19.55f, 0f, 8.5f}, //tl
-            new float[] {23f, 0f, 8.7f} // tr
-        );
-        Renderer.textureQuad(gl2, 
-            AWTTextureIO.newTexture(glprofile, images.getImage("potbasebig").getSubimage(0, 0, 36, 72), false),
-            new float[] {21.5f, 4.24264f, 11.5f},
-            new float[] {20f, 4.24264f, 10f},
-            new float[] {20f, 0f, 10f},
-            new float[] {21.5f, 0f, 11.5f}
-        );
-
-        Renderer.textureQuad(gl2, 
-            AWTTextureIO.newTexture(glprofile, images.getImage("potbasebig"), false),
-            new float[] {23f, 4.24264f, 10f},
-            new float[] {20f, 4.24264f, 13f},
-            new float[] {20f, 0f, 13f},
-            new float[] {23f, 0f, 10f}
-        );        
-        Renderer.textureQuad(gl2, 
-            AWTTextureIO.newTexture(glprofile, images.getImage("potbasebig").getSubimage(36, 0, 36, 72), false),
-            new float[] {23f, 4.24264f, 13f},
-            new float[] {21.5f, 4.24264f, 11.5f},
-            new float[] {21.5f, 0f, 11.5f},
-            new float[] {23f, 0f, 13f}
-        );        
-        Renderer.textureQuad(gl2, 
-            AWTTextureIO.newTexture(glprofile, images.getImage("pottop"), false),
-            new float[] {22.25f, 1.70f, 10.8f},
-            new float[] {20.75f, 1.70f, 10.8f},
-            new float[] {20.75f, 0.55f, 12f},
-            new float[] {22.25f, 0.55f, 12f}
-        );        
-        Renderer.textureQuad(gl2, 
-            AWTTextureIO.newTexture(glprofile, images.getImage("pothole"), false),
-            new float[] {22.25f, 1.70f, 10.8f},
-            new float[] {20.75f, 1.70f, 10.8f},
-            new float[] {20.75f, 0.85f, 12f},
-            new float[] {22.25f, 0.85f, 12f}
-        );
-        for(int i = 0; i < pot.getIngredients().size(); i++){
-            float margin = (1f - ((18f/22f))) / 2f ;
-            Renderer.textureQuad(gl2, 
-                images.getTexture("cookingslotend"),
-                new float[] {cookingPotX - 1, 3 + GameLoop.ONE_OVER_SQRT2, cookingPotY - 0.5f - GameLoop.ONE_OVER_SQRT2},
-                new float[] {cookingPotX - 2, 3 + GameLoop.ONE_OVER_SQRT2, cookingPotY - 0.5f - GameLoop.ONE_OVER_SQRT2},
-                new float[] {cookingPotX - 2, 3                          , cookingPotY - 0.5f                          },
-                new float[] {cookingPotX - 1, 3                          , cookingPotY - 0.5f                          }
-            );
-            Renderer.textureQuad(gl2, 
-                images.getTexture("cookingslot"),
-                new float[] {cookingPotX - 1, 3 - GameLoop.ONE_OVER_SQRT2 * i      , cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * i},
-                new float[] {cookingPotX - 2, 3 - GameLoop.ONE_OVER_SQRT2 * i      , cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * i},
-                new float[] {cookingPotX - 2, 3 - GameLoop.ONE_OVER_SQRT2 * (i + 1), cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * (i + 1)},
-                new float[] {cookingPotX - 1, 3 - GameLoop.ONE_OVER_SQRT2 * (i + 1), cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * (i + 1)}
-            );
-            Renderer.textureQuad(gl2, 
-                AWTTextureIO.newTexture(glprofile, images.getImage((String)ItemData.getItemProperty(CookingSystem.getCookingPot().getIngredients().get(i), "image")), false),
-                new float[] {cookingPotX - 1 - margin, 3 - GameLoop.ONE_OVER_SQRT2 * (i + margin)      , cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * (i + margin)},
-                new float[] {cookingPotX - 2 + margin, 3 - GameLoop.ONE_OVER_SQRT2 * (i + margin)      , cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * (i + margin)},
-                new float[] {cookingPotX - 2 + margin, 3 - GameLoop.ONE_OVER_SQRT2 * (i + 1 - margin), cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * (i + 1 - margin)},
-                new float[] {cookingPotX - 1 - margin, 3 - GameLoop.ONE_OVER_SQRT2 * (i + 1 - margin), cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * (i + 1 - margin)}
-            );
-            if(i == CookingSystem.getCookingPot().getIngredients().size() - 1){
-                Renderer.textureQuad(gl2, 
-                    images.getTexture("cookingslotend"),
-                    new float[] {cookingPotX - 1, 3 - GameLoop.ONE_OVER_SQRT2 * (i + 2)      , cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * (i + 2)},
-                    new float[] {cookingPotX - 2, 3 - GameLoop.ONE_OVER_SQRT2 * (i + 2)      , cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * (i + 2)},
-                    new float[] {cookingPotX - 2, 3 - GameLoop.ONE_OVER_SQRT2 * (i + 1)      , cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * (i + 1)},
-                    new float[] {cookingPotX - 1, 3 - GameLoop.ONE_OVER_SQRT2 * (i + 1)      , cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * (i + 1)}
-                );
-            }
-        }
-        if(pot.getState() == CookingPot.State.COOKING){
-                float cookingCompletion = 1f - (float)((int)System.currentTimeMillis() - pot.getCurrentDish().getTimeStarted()) / (float)pot.getCurrentDish().getCookTime();
-                Renderer.textureQuad(gl2, 
-                    images.getTexture("meadow"),
-                    new float[] {cookingPotX - 1, 3 - GameLoop.ONE_OVER_SQRT2 * (3) * cookingCompletion, cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * (3) * cookingCompletion},
-                    new float[] {cookingPotX - 2, 3 - GameLoop.ONE_OVER_SQRT2 * (3) * cookingCompletion, cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * (3) * cookingCompletion},
-                    new float[] {cookingPotX - 2, 3 - GameLoop.ONE_OVER_SQRT2 * 3                , cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * 3},
-                    new float[] {cookingPotX - 1, 3 - GameLoop.ONE_OVER_SQRT2 * 3                , cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * 3}
-                );
-                Renderer.textureQuad(gl2, 
-                    images.getTexture("Square"),
-                    new float[] {cookingPotX - 1, 3, cookingPotY - 0.5f},
-                    new float[] {cookingPotX - 2, 3, cookingPotY - 0.5f},
-                    new float[] {cookingPotX - 2, 3 - GameLoop.ONE_OVER_SQRT2 * 3, cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * 3},
-                    new float[] {cookingPotX - 1, 3 - GameLoop.ONE_OVER_SQRT2 * 3, cookingPotY - 0.5f + GameLoop.ONE_OVER_SQRT2 * 3}
-                );
-        }
-    }
-
     public static void renderEnvironment(){
         
     }
     public static void renderGroundLayer(GL2 gl, int layer){
-        float sysTime = (float)( ((double) System.currentTimeMillis() - startTime) / 1000.0);
         
         for(int y = 0; y < Map.currentMap().getHeightChunks(); y++){
             for(int x = 0; x < Map.currentMap().getWidthChunks(); x ++){
@@ -641,6 +519,8 @@ public class Renderer {
                 );
                 THIS CODE IS VERY MUCH ALIVE I AM PUTTING IT IN CRYO FOR NOW
                 */ 
+
+                // TODO: Clean this up, holy shit.
                 Chunk currentChunk = Map.currentMap().getChunk(x, y);
                 // Render cliff sides
                 for(int y2 = 0; y2 < 10; y2++){
@@ -823,8 +703,10 @@ public class Renderer {
         gl.glLoadIdentity();        
 
         gl.glTranslatef(-(float) Camera.getX(),-20f + (float)Camera.getY() * (float)Math.sin(Math.PI/4), -(float)Camera.getY() * (float)Math.cos(Math.PI/4) + 7f); 
-        gl.glRotatef(45f, 1.0f, 0f, 0f);
-
+        gl.glRotatef(45f, 1f, 0f, 0f);
+        if(texture.equals(images.getTexture("image (18)"))){
+            System.out.println((float)(Math.sin(System.currentTimeMillis() / 1000f)));
+        }
         
 
         FloatBuffer vertices  = Buffers.newDirectFloatBuffer(

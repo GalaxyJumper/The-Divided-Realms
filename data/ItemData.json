@@ -1,25 +1,47 @@
 {
     "items": [
         {
+            "name": "Example",
+            "type": "dish",
+            "image": "example",
+            "ingredients": [
+                "Sliced slime",
+                "Sliced slime",
+                "Honey",
+                "Slime sandwich"
+            ],
+            "eventData": [
+                "add, tool, ingredientToAdd, delayBefore",
+                "move, fromTool, toTool, delayBefore",
+                "stir, tool, numStirs, delayBefore",
+                "timedHit, tool, delayBefore"
+            ]
+        }, 
+
+        {
             "name": "Sliced slime",
             "type": "ingredient",
             "image": "slicedslime"
         },
+
         {
             "name": "Slime jelly",
             "type": "ingredient",
             "image": "crushedslime"
         },
+
         {
             "name": "Bee wings",
             "type": "ingredient",
             "image": "beewing"
         },
+
         {
             "name": "Honey",
             "type": "ingredient",
             "image": "honey"
         }, 
+
         {
             "name": "Slime sandwich",
             "type": "dish",
@@ -30,11 +52,16 @@
             ],
             
             "eventData" : [
-                "",
-                "",
-                ""
+               "add, 0, Sliced slime, 5000",
+               "timedHit, 0, 13000",
+               "add, 1, Slime jelly, 7000",
+               "stir, 1, 8, 4000",
+               "move, 1, 0, 7000",
+               "tap, 1, 9, 6000"
+
             ]
         },
+        
         {
             "name": "Slimy toasted bee wings",
             "type": "dish",
