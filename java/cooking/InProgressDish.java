@@ -6,6 +6,8 @@ import java.util.LinkedList;
 
 import org.json.simple.JSONArray;
 
+import com.jogamp.opengl.GL2;
+
 import cooking.cookingEvents.*;
 /*
 
@@ -16,33 +18,52 @@ public class InProgressDish {
     private String dishName;
 
     private long lastEventEndTime = 0;
+    
 
     private double qualityTotal = 0;
     private double qualityCount = 0;
+    
 
     private LinkedList<CookingEvent> cookingEventsQueue = new LinkedList<CookingEvent>();
 
+    private int lastEventToolSlot = -1;
     private boolean isComplete = false;
+
 
     public InProgressDish(String dishName){
         JSONArray eventData = (JSONArray)ItemData.getItemProperty(dishName, "eventData");
         for(Object data : eventData){
             cookingEventsQueue.addLast(CookingEvent.fromEventData((String)data));
         }
+        lastEventToolSlot = cookingEventsQueue.peekLast().getToolSlot();
         this.dishName = dishName;
     }
 
     public void update(){
-        if(cookingEventsQueue.peekFirst() == null || isComplete){
-            isComplete = true;
-            return;
-        }
+        if(isComplete) return;
+
         long now = System.currentTimeMillis();
-        System.out.print("## CURRENT STATE: " + "\n" + 
-        "Active? " + (now - lastEventEndTime > cookingEventsQueue.peekFirst().getDelayBefore()) + "\n" +
-        "Current event: " + cookingEventsQueue.peekFirst().toString() + "\n" +
-        "Wait time: " + (now - lastEventEndTime) + "\n" +
-        "Current quality: " + cookingEventsQueue.peekFirst().getFinishedQuality() + "\n");
+        // System.out.print("## CURRENT STATE: " + "\n" + 
+        // "Active? " + (now - lastEventEndTime > cookingEventsQueue.peekFirst().getDelayBefore()) + "\n" +
+        // "Current event: " + cookingEventsQueue.peekFirst().toString() + "\n" +
+        // "Wait time: " + (now - lastEventEndTime) + "\n" +
+        // "Current quality: " + this.getQuality() + "\n");
+
+        // Event completed
+        if(cookingEventsQueue.peekFirst().isFinished()){
+            CookingEvent frontOfQueue = cookingEventsQueue.removeFirst();
+
+
+            addNewQualityValue(frontOfQueue.getFinishedQuality());
+            //System.out.println("Event completed: " + frontOfQueue.toString() + ", quality: " + frontOfQueue.getFinishedQuality());
+            lastEventEndTime = now;
+
+            if(cookingEventsQueue.peekFirst() == null){
+                isComplete = true;
+                return;
+            }
+
+        }
 
         if(now - lastEventEndTime < cookingEventsQueue.peekFirst().getDelayBefore()){
             // we're waiting for the next cooking event--don't update.
@@ -51,17 +72,12 @@ public class InProgressDish {
 
         cookingEventsQueue.peekFirst().update();
 
-        // Event completed
-        if(cookingEventsQueue.peekFirst().isFinished()){
-            CookingEvent frontOfQueue = cookingEventsQueue.removeFirst();
 
-            addNewQualityValue(frontOfQueue.getFinishedQuality());
-
-            lastEventEndTime = now;
-            System.out.print(frontOfQueue + " finished with quality " + frontOfQueue.getFinishedQuality() + "\n");
-
+    }
+    public void drawUI(GL2 gl2){
+        if(cookingEventsQueue.peekFirst() != null){
+            cookingEventsQueue.peekFirst().drawUI(gl2);
         }
-
     }
 
     public String getName(){
@@ -70,13 +86,19 @@ public class InProgressDish {
 
     public double getQuality(){
         if(qualityCount == 0) return 1;
-        // else {
+
         return qualityTotal / qualityCount;
     };
 
     public void addNewQualityValue(double newValue){
         qualityTotal += newValue;
         qualityCount ++;
+    }
+    public boolean isComplete(){
+        return isComplete;
+    }
+    public int getLastEventToolSlot(){
+        return lastEventToolSlot;
     }
     
 }

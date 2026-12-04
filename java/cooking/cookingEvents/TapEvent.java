@@ -3,6 +3,8 @@ package cooking.cookingEvents;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 
+import com.jogamp.opengl.GL2;
+
 import game.Input;
 
 public class TapEvent extends CookingEvent{
@@ -17,7 +19,6 @@ public class TapEvent extends CookingEvent{
     public TapEvent(int numTaps, int delayBefore){
         keyCode = validKeyCodes[(int)(Math.random() * 3)];
         reqTaps = (int)(Math.random() * 5) + 3;
-        System.out.println("Tap time! key code " + keyCode + " and num taps " + reqTaps);
     }
     @Override
     public void update() {
@@ -25,9 +26,7 @@ public class TapEvent extends CookingEvent{
             // If key is newly pressed
             if(Input.getKey(keyCode) && !keyState){
                 keyState = true;
-                
                 tapCount ++;
-                System.out.println("New tap! Code: " + keyCode + " and tapCount: " + tapCount);
                 
             }
             // If key is not pressed
@@ -47,9 +46,8 @@ public class TapEvent extends CookingEvent{
         return (double)tapCount / (double) reqTaps;
     }
     @Override
-    public void drawUI(Graphics2D g) {
-
+    public void drawUI(GL2 g) {
+        
     }
-
     
 }

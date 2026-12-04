@@ -8,6 +8,7 @@ import cooking.cookingEvents.StirEvent;
 
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
+import java.time.Duration;
 
 import game.Input;
 import game.Player;
@@ -46,11 +47,13 @@ public class GameLoop {
                 
                 input = new Input();
                 Renderer.init();
+                // Force renderer to initialize OpenGL and load images before starting the game loop
+                
+
                 CookingSystem.setup();
                 
                 for(int i = 0; i < 25; i++){
                     enemies.add(new Slime(5 + Math.random() * 10, 5 + Math.random() * 10));
-                    System.out.println(i);
                 }
                 for(int i = 0; i < 12; i++){
                     enemies.add(new Bee(5 + Math.random() * 20, 5 + Math.random() * 20));

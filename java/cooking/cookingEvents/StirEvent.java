@@ -3,7 +3,14 @@ package cooking.cookingEvents;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 
+import com.jogamp.opengl.GL2;
+import com.jogamp.opengl.GLProfile;
+
 import game.Input;
+import gui.Animation;
+import gui.GLProfileTask;
+import gui.Images;
+import gui.Renderer;
 
 public class StirEvent extends CookingEvent{
 
@@ -15,6 +22,9 @@ public class StirEvent extends CookingEvent{
     private int toolSlot;
     private int key1dex;
     private int key2dex;
+    
+    private static final Animation[] animations = new Animation[4];
+
     private final int[] validKeyCodes = {KeyEvent.VK_Z, KeyEvent.VK_X, KeyEvent.VK_C, KeyEvent.VK_V};
 
     public StirEvent(int toolSlot, int numTaps, int delayBefore){
@@ -28,11 +38,19 @@ public class StirEvent extends CookingEvent{
 
         currentKey = keyCodes[0];
 
-        reqTaps = (int)(Math.random() * 5) + 3;
+        Renderer.addTask(new GLProfileTask() {
+            public void runTask(GLProfile g){
+                for(int i = 0; i < animations.length; i++){
+                    animations[i] = new Animation (
+                        Images.getImage("keyHit").getSubimage(0, 12*i, 33, 12), 
+                        3, 1, 3, 60, false
+                    );
+                }
+            }
+        });
     }
     @Override
     public void update() {
-        System.out.println("ARR");
         for(int i = 0; i < keyCodes.length; i++){
             // If key is newly pressed
             if(Input.getKey(keyCodes[i]) && !keyStates[i]){
@@ -60,8 +78,15 @@ public class StirEvent extends CookingEvent{
         return (double)tapCount / (double) reqTaps;
     }
     @Override
-    public void drawUI(Graphics2D g) {
-        
+    public void drawUI(GL2 gl) {
+        if(keyStates[0]){
+            animations[key1dex].start();
+        }
+        Renderer.textureQuad2D(gl, animations[key1dex].getFrameTexture(), Renderer.getViewportSize()[2] - 200, 360 + 220 * toolSlot, 50, 50);
+        if(keyStates[1]){
+            animations[key2dex].start();
+        }
+        Renderer.textureQuad2D(gl, animations[key2dex].getFrameTexture(), Renderer.getViewportSize()[2] - 130, 360 + 220 * toolSlot, 50, 50);
     }
     @Override 
     public String toString(){

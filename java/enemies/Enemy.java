@@ -4,8 +4,6 @@ import gui.Renderer;
 import com.jogamp.opengl.GL2;
 import com.jogamp.opengl.GLProfile;
 
-import gui.Images;
-
 public abstract class Enemy {
     protected double xPos;
     protected double yPos;
@@ -17,8 +15,6 @@ public abstract class Enemy {
     protected double health;
 
     protected double damage;
-
-    protected Images images;
 
     protected double[] hitbox = new double[]{xPos, yPos, 1, 1};
 

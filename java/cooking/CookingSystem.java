@@ -11,14 +11,14 @@ import com.jogamp.opengl.GL2;
 import cooking.cookingEvents.AddIngredientEvent;
 import cooking.cookingEvents.StirEvent;
 import cooking.cookingEvents.TimedHitEvent;
+import game.Player;
+import gui.Images;
 
 public class CookingSystem {
 
     private static int nextAvailableID = 0;
 
     private static ArrayList<InProgressDish> inProgressDishes = new ArrayList<InProgressDish>();
-
-    private static StirEvent timedHit = new StirEvent(0, 8, 13000);
 
     // Slot 1: pan
     // Slot 2: pot
@@ -27,16 +27,33 @@ public class CookingSystem {
     private static String[][] toolSlots = new String[3][5];
 
     public static void setup(){
+        System.out.println("Cooking system setup......");
         inProgressDishes.add(new InProgressDish("Slime sandwich"));
     }
 
     public static void update(){
-        for(InProgressDish d : inProgressDishes){
+        for(int i = 0; i < inProgressDishes.size(); i++){
+            InProgressDish d = inProgressDishes.get(i);
             d.update();
+            if(d.isComplete()){
+                Player.addToInventory(d.getName());
+                // Remove all ingredients in the tool slot of the last event of the dish
+                int lastEventToolSlot = d.getLastEventToolSlot();
+                for(int k = 0; k < toolSlots[lastEventToolSlot].length; k++){
+                    toolSlots[lastEventToolSlot][k] = null;
+                }
+                System.out.println("Completed quality: " + d.getQuality());
+                inProgressDishes.remove(d);
+            }
         }
     }
     public static void updateRequiringGL(GL2 gl){
 
+    }
+    public static void drawUI(GL2 gl){
+        for(InProgressDish d : inProgressDishes){
+            d.drawUI(gl);
+        }
     }
     
 
@@ -46,7 +63,7 @@ public class CookingSystem {
         for(int i = 0; i < dishesArray.size(); i++){
             String dishName = dishesArray.get(i);
             JSONArray dishIngredients = (JSONArray) ItemData.getItemProperty(dishName, "ingredients");
-            ArrayList<String> dishArrayList = (ArrayList<String>) dishIngredients;
+            ArrayList<String> dishArrayList = dishIngredients;
             
             Collections.sort(ingredients); 
             Collections.sort(dishArrayList);

@@ -1,30 +1,49 @@
 
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedList;
-import java.util.Queue;
 import java.util.Stack;
-import java.util.stream.IntStream;
 
-import cooking.ItemData;
+
 import game.GameLoop;
-import gui.Renderer;
 import maptool.MapTool;
 
-import com.jogamp.opengl.GL2;
 public class Main {
     String independence; // <- declaration of independence
     public static void main(String[] args) { 
+
+
         if(GameLoop.mapToolMode){
             MapTool.start();
         } else {
             GameLoop.start();
         }
     }
+
+    // public boolean contains(int value, BSTExtraNode o){
+
+    //     if(value < o.getValue()){
+    //         if(o.left() == null) return false;
+
+    //         return contains(value, o.left());
+    //     }
+    //     else if(value > o.getValue()){
+    //         if(o.right() == null) return false;
+        
+    //         return contains(value, o.right());
+    //     } else {
+    //         return true;
+    //     }
+    // }
+
+
+
+
+
+
+
+
     public static ArrayList<String> markLength4(ArrayList<String> thing){
         for(int i = 0; i < thing.size(); i++){
             if(thing.get(i).length() == 4){

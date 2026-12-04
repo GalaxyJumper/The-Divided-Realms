@@ -5,6 +5,7 @@ import com.jogamp.opengl.GL;
 import com.jogamp.opengl.GL2;
 import com.jogamp.opengl.GLAutoDrawable;
 import com.jogamp.opengl.GLCapabilities;
+import com.jogamp.opengl.GLContext;
 import com.jogamp.opengl.GLEventListener;
 import com.jogamp.opengl.GLProfile;
 import com.jogamp.opengl.awt.GLCanvas;
@@ -32,14 +33,14 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
+import java.util.ArrayDeque;
+import java.util.Deque;
 public class Renderer {
     final static float SQRT_2 = (float)Math.sqrt(2);
-    static GLProfile glprofile = GLProfile.getDefault();
-    static GLCapabilities glcapabilities = new GLCapabilities(glprofile);
-    static final GLCanvas glcanvas = new GLCanvas(glcapabilities);
+    static GLProfile glprofile;
+    static GLCapabilities glcapabilities;
+    static GLCanvas glcanvas;
     private static GLU glu;
-
-    static Images images;
 
     static FastNoise noise = new FastNoise(5);
 
@@ -61,19 +62,30 @@ public class Renderer {
 
     static final Dimension RESOLUTION = new Dimension(2160, 1440);
 
+    private static Deque<GLProfileTask> taskList = new ArrayDeque<GLProfileTask>();
+
     public static void init(){
+
+        GLProfile.initSingleton();
+        glprofile = GLProfile.get(GLProfile.GL2); // Renderer uses getGL2()
+        glcapabilities = new GLCapabilities(glprofile);
+        glcanvas = new GLCanvas(glcapabilities);
+
         glcanvas.setPreferredSize(RESOLUTION);
+        
         glcanvas.addGLEventListener( new GLEventListener() {
             
             @Override
             public void reshape( GLAutoDrawable glautodrawable, int x, int y, int width, int height ) {
                 Renderer.setup(glautodrawable.getGL().getGL2(), width, height);
-                if(!texturesLoadad) Renderer.loadTextures(width, height);
+                if(!texturesLoadad) Renderer.loadTextures();
+                    
             }
             
             @Override
             public void init( GLAutoDrawable glautodrawable ) {
-
+                System.out.println("Init happens ------------------------------");
+                Images.init(glprofile);
             }
             
             @Override
@@ -86,7 +98,7 @@ public class Renderer {
                 Renderer.render( glautodrawable.getGL().getGL2(), glautodrawable.getSurfaceWidth(), glautodrawable.getSurfaceHeight() );
             }
         });
-
+        
         
         frame.add( glcanvas );        
         frame.pack();
@@ -132,6 +144,7 @@ public class Renderer {
         glcanvas.addMouseListener(GameLoop.input);
         glcanvas.setFocusable(true);
         glcanvas.setDefaultCloseOperation(WindowClosingMode.DISPOSE_ON_CLOSE);
+
         frame.setFocusable(true);
 
         glcanvas.requestFocusInWindow();
@@ -165,15 +178,15 @@ public class Renderer {
         gl2.glGetIntegerv(GL2.GL_VIEWPORT, viewportSize, 0);
 
     }
-    protected static void loadTextures(int width, int height){
-        images = new Images("img", glprofile);
+    protected static void loadTextures(){
+        System.out.println("[Renderer] Loading textures...");
         for(int i = 0; i < GameLoop.getEnemies().size(); i++){
             GameLoop.getEnemies().get(i).loadTextures(glprofile);
         }
-
-        shadowSquare = AWTTextureIO.newTexture(glprofile, toGlass(images.getImage("grass")), false);
+        
+        shadowSquare = AWTTextureIO.newTexture(glprofile, toGlass(Images.getImage("grass")), false);
         try {
-            playerIdle = Images.readSpriteSheet(images.getImage("player1Idle"), glprofile, 2, 2);
+            playerIdle = Images.readSpriteSheet(Images.getImage("player1Idle"), glprofile, 2, 2);
             bgTexture = Renderer.getTextureFromFile(new File("img/Imagation.png"));
             mapTextures = new Texture[Map.currentMap().getHeightChunks()][Map.currentMap().getWidthChunks()][Map.HEIGHT];
             
@@ -190,23 +203,29 @@ public class Renderer {
             e.printStackTrace();
         }
         dashAnimations = new Animation[]{
-            new Animation(images.getImage("playerQuickDash").getSubimage(0, 0, 96, 24), 4, 1, 4, 100, false),
+            new Animation(Images.getImage("playerQuickDash").getSubimage(0, 0, 96, 24), 4, 1, 4, 100, false),
             
-            new Animation(images.getImage("playerQuickDash").getSubimage(0, 24, 96, 24), 4, 1, 4, 100, false),
+            new Animation(Images.getImage("playerQuickDash").getSubimage(0, 24, 96, 24), 4, 1, 4, 100, false),
             
-            new Animation(images.getImage("playerQuickDash").getSubimage(0, 48, 96, 24), 4, 1, 4, 100, false),
+            new Animation(Images.getImage("playerQuickDash").getSubimage(0, 48, 96, 24), 4, 1, 4, 100, false),
             
-            new Animation(images.getImage("playerQuickDash").getSubimage(0, 72, 96, 24), 4, 1, 4, 100, false)
+            new Animation(Images.getImage("playerQuickDash").getSubimage(0, 72, 96, 24), 4, 1, 4, 100, false)
         };
-        blockAnimation = new Animation(images.getImage("blockSheet"), 4, 4, 16, 25, false);
-        attackAnimation = new Animation(images.getImage("slash"), 1, 4, 4, 60, false);
-        spAttackAnimation = new Animation(images.getImage("slash2"), 2, 3, 6, 83, false);
+        blockAnimation = new Animation(Images.getImage("blockSheet"), 4, 4, 16, 25, false);
+        attackAnimation = new Animation(Images.getImage("slash"), 1, 4, 4, 60, false);
+        spAttackAnimation = new Animation(Images.getImage("slash2"), 2, 3, 6, 83, false);
         texturesLoadad = true;
     }
 
     protected static void render( GL2 gl2, int width, int height ) {
+
+        
         
         frame.requestFocusInWindow();
+
+        while(!taskList.isEmpty()){
+            taskList.poll().runTask(glprofile);
+        }
 
         textureQuad2D(gl2, bgTexture, 0, Renderer.getHeight(), Renderer.getWidth(), -Renderer.getHeight());
 
@@ -222,7 +241,7 @@ public class Renderer {
         renderPlayer(gl2);
         // Big tree --------------------------------
         Renderer.textureQuad(gl2, 
-            images.getTexture("sdf"),
+            Images.getTexture("sdf"),
             new float[] {14.0f, 0f, 16.5f}, //br
             new float[] {10.5f, 0f, 16.5f}, //bl
             new float[] {9.8f, 0f, 10.8f}, //tl
@@ -230,7 +249,7 @@ public class Renderer {
         );
 
         Renderer.textureQuad(gl2, 
-            AWTTextureIO.newTexture(glprofile, images.getImage("image (13)").getSubimage(0, 0, 36, 72), false),
+            AWTTextureIO.newTexture(glprofile, Images.getImage("image (13)").getSubimage(0, 0, 36, 72), false),
             new float[] {11.5f, 4.24264f, 11.5f},
             new float[] {10f, 4.24264f, 10f},
             new float[] {10f, 0f, 10f},
@@ -238,21 +257,21 @@ public class Renderer {
         );
 
         Renderer.textureQuad(gl2, 
-            AWTTextureIO.newTexture(glprofile, images.getImage("image (13)"), false),
+            AWTTextureIO.newTexture(glprofile, Images.getImage("image (13)"), false),
             new float[] {13f, 4.24264f, 10f},
             new float[] {10f, 4.24264f, 13f},
             new float[] {10f, 0f, 13f},
             new float[] {13f, 0f, 10f}
         );        
         Renderer.textureQuad(gl2, 
-            AWTTextureIO.newTexture(glprofile, images.getImage("image (13)").getSubimage(36, 0, 36, 72), false),
+            AWTTextureIO.newTexture(glprofile, Images.getImage("image (13)").getSubimage(36, 0, 36, 72), false),
             new float[] {13f, 4.24264f, 13f},
             new float[] {11.5f, 4.24264f, 11.5f},
             new float[] {11.5f, 0f, 11.5f},
             new float[] {13f, 0f, 13f}
         );
         Renderer.textureQuad(gl2, 
-            AWTTextureIO.newTexture(glprofile, images.getImage("image (18)"), false),
+            AWTTextureIO.newTexture(glprofile, Images.getImage("image (18)"), false),
             new float[] {13f, 2.8f, 10.6f},
             new float[] {10f, 2.8f, 10.6f},
             new float[] {10f, 0.6f, 12.6f},
@@ -260,7 +279,7 @@ public class Renderer {
         ); 
 
         Renderer.textureQuad(gl2, 
-            AWTTextureIO.newTexture(glprofile, images.getImage("image (22)"), false),
+            AWTTextureIO.newTexture(glprofile, Images.getImage("image (22)"), false),
             new float[] {12.8f, 3.5f, 10.6f},
             new float[] {10.2f, 3.5f, 10.6f},
             new float[] {10.2f, 1.3f, 12.2f},
@@ -270,7 +289,7 @@ public class Renderer {
 
         // double[] hitbox = Player.getAttackHitbox();
         // Renderer.textureQuad(gl2, 
-        //     AWTTextureIO.newTexture(glprofile, images.getImage("Square1"), false),
+        //     AWTTextureIO.newTexture(glprofile, Images.getImage("Square1"), false),
         //     new float[] {(float)hitbox[0], 0.01f, (float)hitbox[1]},
         //     new float[] {(float)(hitbox[0] + hitbox[2]), 0.01f, (float)hitbox[1]},
         //     new float[] {(float)(hitbox[0] + hitbox[2]), 0.01f, (float)(hitbox[1] + hitbox[3])},
@@ -286,21 +305,22 @@ public class Renderer {
             if(imageName == null){
                 imageName = "Square1";
             }
-            textureQuad2D(gl2, images.getTexture("Square"), barStartX + slotSize * i, viewportSize[3] - slotSize * 2, slotSize, slotSize);
-            textureQuad2D(gl2, images.getTexture(imageName), (barStartX + 0.1 * slotSize) + (slotSize * i), viewportSize[3] - 1.8 * slotSize, 0.8 * slotSize, 0.8 * slotSize);
+            textureQuad2D(gl2, Images.getTexture("Square"), barStartX + slotSize * i, viewportSize[3] - slotSize * 2, slotSize, slotSize);
+            textureQuad2D(gl2, Images.getTexture(imageName), (barStartX + 0.1 * slotSize) + (slotSize * i), viewportSize[3] - 1.8 * slotSize, 0.8 * slotSize, 0.8 * slotSize);
         }
         
-        Renderer.textureQuad2D(gl2, images.getTexture("tentaclys"), viewportSize[2] - 220, 200, 220, 660);
+        Renderer.textureQuad2D(gl2, Images.getTexture("tentaclys"), viewportSize[2] - 220, 200, 220, 660);
         String[][] toolSlots = CookingSystem.getToolSlots();
 
         for(int i = 0; i < toolSlots.length; i++){
             for(int k = 0; k < toolSlots[i].length; k++){
                 if(toolSlots[i][k] != null){
                     String imageName = (String) ItemData.getItemProperty(toolSlots[i][k], "image");
-                    Renderer.textureQuad2D(gl2, images.getTexture(imageName), viewportSize[2] - 220 + (int)(Math.sin(k + i) * 20), 240 + 220 * i + (int)(Math.cos(i + k) * 5), 80, 80);
+                    Renderer.textureQuad2D(gl2, Images.getTexture(imageName), viewportSize[2] - 220 + (int)(Math.sin(k + i) * 20), 240 + 220 * i + (int)(Math.cos(i + k) * 5), 80, 80);
                 }
             }
         }
+        CookingSystem.drawUI(gl2);
         CookingSystem.updateRequiringGL(gl2);
         Player.updateRequiringGL(gl2);
     }
@@ -365,7 +385,7 @@ public class Renderer {
                 glprofile, 
                 toGlass(
                     Images.readSpriteSheetToBufferedImage(
-                        images.getImage("player1Idle"), 
+                        Images.getImage("player1Idle"), 
                         glprofile, 
                         2, 
                         2
@@ -425,8 +445,8 @@ public class Renderer {
                 Math.pow(( playerCenter[0] - hitboxCenter[0]),2)  +  Math.pow((playerCenter[1] - hitboxCenter[1]),2)
             );
             double[] playerToAttackHitboxVector = new double[] {
-                (playerCenter[0] - hitboxCenter[0]) / magnitude,
-                (playerCenter[1] - hitboxCenter[1]) / magnitude
+                ((playerCenter[0] - hitboxCenter[0]) / magnitude),
+                ((playerCenter[1] - hitboxCenter[1]) / magnitude)
             }; 
             double[] normalToTheRight = new double[] {
                 -playerToAttackHitboxVector[1] * 1.2,
@@ -506,7 +526,7 @@ public class Renderer {
                 float noiseValue = noise.GetNoise(24 * (a + 1 + sysTime),  24 * (b));
                 Texture texture = 
                     toWater(
-                        images.getImage(
+                        Images.getImage(
                             "water " + (Math.round(Math.abs(noise.GetNoise(20 * a, 20 * b))) + 1)
                         ), 
                         noiseValue
@@ -567,7 +587,7 @@ public class Renderer {
                                 endXoffset = 1;
                                 endYoffset = 1;
                                 if(layer == currentChunk.getHeightAt(x2, y2))
-                                Renderer.textureQuad(gl, images.getTexture("grass_clifftop_BL"), 
+                                Renderer.textureQuad(gl, Images.getTexture("grass_clifftop_BL"), 
                                     new float[] {1f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2}, 
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2},
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 1f + 1f*(float)y2}, 
@@ -581,7 +601,7 @@ public class Renderer {
                                 endXoffset = 1;
                                 endYoffset = 1;
                                 if(layer == currentChunk.getHeightAt(x2, y2))
-                                Renderer.textureQuad(gl, images.getTexture("grass_clifftop_TR"), 
+                                Renderer.textureQuad(gl, Images.getTexture("grass_clifftop_TR"), 
                                     new float[] {1f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2}, 
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2},
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 1f + 1f*(float)y2}, 
@@ -594,7 +614,7 @@ public class Renderer {
                                 endXoffset = 0;
                                 endYoffset = 1;
                                 if(layer == currentChunk.getHeightAt(x2, y2))
-                                Renderer.textureQuad(gl, images.getTexture("grass_clifftop_BR"), 
+                                Renderer.textureQuad(gl, Images.getTexture("grass_clifftop_BR"), 
                                     new float[] {1f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2}, 
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2},
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 1f + 1f*(float)y2}, 
@@ -608,7 +628,7 @@ public class Renderer {
                                 endXoffset = 0;
                                 endYoffset = 1;
                                 if(layer == currentChunk.getHeightAt(x2, y2))
-                                Renderer.textureQuad(gl, images.getTexture("grass_clifftop_TL"), 
+                                Renderer.textureQuad(gl, Images.getTexture("grass_clifftop_TL"), 
                                     new float[] {1f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2}, 
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2},
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 1f + 1f*(float)y2}, 
@@ -625,12 +645,12 @@ public class Renderer {
                                     TextureCoords cliffTextureCoords;
                                     // this isn't the top layer, so it doesn't need grass
                                     if (layer != currentChunk.getCliffHeightAt(x2, y2) + currentChunk.getHeightAt(x2, y2) - 1){
-                                        cliffTexture = images.getTexture("cliffside_dark");
+                                        cliffTexture = Images.getTexture("cliffside_dark");
                                         cliffTextureCoords = cliffTexture.getImageTexCoords();
                                     } 
                                     // this is the top layer so it needs grass
                                     else {                                    
-                                        cliffTexture = images.getTexture("cliffgrass_dark");
+                                        cliffTexture = Images.getTexture("cliffgrass_dark");
                                         cliffTextureCoords = cliffTexture.getImageTexCoords();
                                     }
                                     
@@ -646,7 +666,7 @@ public class Renderer {
                                     if(layer == currentChunk.getHeightAt(x2, y2)){
                                         Renderer.textureQuad(
                                             gl, 
-                                            images.getTexture("cliffshadow (2)"), 
+                                            Images.getTexture("cliffshadow (2)"), 
                                             new float[] {xTiles + endXoffset, layer + 1.2f, yTiles + endYoffset}, 
                                             new float[] { xTiles + startXoffset, layer + 1.2f, yTiles + startYoffset}, 
                                             new float[] { xTiles + startXoffset, layer, yTiles + startYoffset}, 
@@ -655,7 +675,7 @@ public class Renderer {
                                         
                                         Renderer.textureQuad(
                                             gl, 
-                                            images.getTexture("cliffshadow (2)"), 
+                                            Images.getTexture("cliffshadow (2)"), 
                                             new float[] {xTiles + endXoffset, layer, yTiles + endYoffset + 1f}, 
                                             new float[] { xTiles + startXoffset, layer, yTiles + startYoffset + 1f}, 
                                             new float[] { xTiles + startXoffset, layer, yTiles + startYoffset}, 
@@ -704,9 +724,6 @@ public class Renderer {
 
         gl.glTranslatef(-(float) Camera.getX(),-20f + (float)Camera.getY() * (float)Math.sin(Math.PI/4), -(float)Camera.getY() * (float)Math.cos(Math.PI/4) + 7f); 
         gl.glRotatef(45f, 1f, 0f, 0f);
-        if(texture.equals(images.getTexture("image (18)"))){
-            System.out.println((float)(Math.sin(System.currentTimeMillis() / 1000f)));
-        }
         
 
         FloatBuffer vertices  = Buffers.newDirectFloatBuffer(
@@ -928,7 +945,7 @@ public class Renderer {
         for(int x = 0; x < 240; x += 24){
             for(int y = 0; y < 240; y += 24){
                 int mapHeight = chunk.getHeightAt(x / 24, y / 24) + chunk.getCliffHeightAt(x / 24, y / 24); 
-                Image tileImage = (Image)images.getImage(chunk.getTileAt(x / 24, y / 24));
+                Image tileImage = (Image)Images.getImage(chunk.getTileAt(x / 24, y / 24));
                 graphics[mapHeight].drawImage(
                     tileImage,
                     x,
@@ -958,11 +975,8 @@ public class Renderer {
     public static int[] getViewportSize(){
         return viewportSize;
     }
-    public static GLProfile getGLProfile() {
-        if (glprofile == null) {
-            glprofile = GLProfile.getDefault();
-        }
-        return glprofile;
+    public static void addTask(GLProfileTask g){
+        taskList.add(g);
     }
-    
+
 }

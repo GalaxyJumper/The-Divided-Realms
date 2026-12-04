@@ -103,13 +103,11 @@ public class Slime extends Enemy{
         return lastHit;
     }
     public void loadTextures(GLProfile glprofile){
-        
-        images = new Images("img/enemies", GLProfile.getDefault());
-        spritesheet = Images.readSpriteSheet(images.getImage("slime"), glprofile, 2, 4);
+        spritesheet = Images.readSpriteSheet(Images.getImage("slime"), glprofile, 2, 4);
         shadowSheet = new Texture[spritesheet.length];
         for(int i = 0; i < shadowSheet.length; i++){
             shadowSheet[i] = Renderer.toGlassTexture(
-                Images.readSpriteSheetToBufferedImage(images.getImage("slime"), glprofile, 2, 4)[i]
+                Images.readSpriteSheetToBufferedImage(Images.getImage("slime"), glprofile, 2, 4)[i]
             );
         }
     }

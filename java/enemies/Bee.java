@@ -103,13 +103,11 @@ public class Bee extends Enemy{
 
     }
     public void loadTextures(GLProfile glprofile){
-        
-        images = new Images("img/enemies", GLProfile.getDefault());
-        spritesheet = Images.readSpriteSheet(images.getImage("bee"), glprofile, 8, 3);
+        spritesheet = Images.readSpriteSheet(Images.getImage("bee"), glprofile, 8, 3);
         shadowSheet = new Texture[spritesheet.length];
         for(int i = 0; i < shadowSheet.length; i++){
             shadowSheet[i] = Renderer.toGlassTexture(
-                Images.readSpriteSheetToBufferedImage(images.getImage("bee"), glprofile, 8, 3)[i]
+                Images.readSpriteSheetToBufferedImage(Images.getImage("bee"), glprofile, 8, 3)[i]
             );
         }
     }

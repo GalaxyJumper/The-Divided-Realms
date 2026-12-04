@@ -2,6 +2,8 @@ package cooking.cookingEvents;
 
 import java.awt.Graphics2D;
 
+import com.jogamp.opengl.GL2;
+
 import cooking.CookingSystem;
 
 public class MoveIngredientEvent extends CookingEvent{
@@ -20,18 +22,17 @@ public class MoveIngredientEvent extends CookingEvent{
     }
 
     @Override
-    public void drawUI(Graphics2D g) {
-        
-    }
-
-    @Override
     public boolean isFinished() {
         return true;//CookingSystem.getIngredientsInSlot(fromTool).length == 0;
     }
 
     @Override
     public double getFinishedQuality() {
-        return 1;
+        return 0.5;
+    }
+    @Override
+    public void drawUI(GL2 g) {
+        
     }
     
 }

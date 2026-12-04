@@ -1,6 +1,9 @@
 package cooking.cookingEvents;
 import java.awt.Graphics2D;
-public abstract class CookingEvent{
+
+import com.jogamp.opengl.GL2;
+
+public abstract class CookingEvent {
 
     protected int toolSlot;
 
@@ -10,7 +13,7 @@ public abstract class CookingEvent{
 
     public abstract void update();
 
-    public abstract void drawUI(Graphics2D g);
+    public abstract void drawUI(GL2 g);
 
     public abstract boolean isFinished();
 
@@ -63,6 +66,11 @@ public abstract class CookingEvent{
     public CookingEvent next(){
         return nextEvent;
     }
+    public int getToolSlot(){
+        return toolSlot;
+    }
+    
+
     @Override 
     public String toString(){
         return this.getClass().getCanonicalName() + " with delayBefore " + this.getDelayBefore() + " and toolSlot " + this.toolSlot;

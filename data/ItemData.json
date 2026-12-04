@@ -52,13 +52,11 @@
             ],
             
             "eventData" : [
-               "add, 0, Sliced slime, 5000",
-               "timedHit, 0, 13000",
-               "add, 1, Slime jelly, 7000",
-               "stir, 1, 8, 4000",
-               "move, 1, 0, 7000",
-               "tap, 1, 9, 6000"
-
+               "add, 0, Sliced slime, 0",
+               "add, 0, Slime jelly, 0",
+               "stir, 0, 6, 0",
+               "add, 0, Sliced slime, 0",
+               "timedHit, 0, 0"
             ]
         },
         

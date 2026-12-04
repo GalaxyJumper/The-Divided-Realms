@@ -2,7 +2,10 @@ package gui;
 import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.nio.Buffer;
 import java.util.ArrayList;
+import java.util.HashMap;
+
 import javax.imageio.ImageIO;
 
 import com.jogamp.opengl.GLProfile;
@@ -10,85 +13,91 @@ import com.jogamp.opengl.util.texture.Texture;
 import com.jogamp.opengl.util.texture.awt.AWTTextureIO;
 
 public class Images {
-    BufferedImage[] imageList;
-    Texture[] textureList;
-    public String[] imageNames;
+    private static HashMap<String, BufferedImage> imagesMap = new HashMap<String, BufferedImage>();
+    private static HashMap<String, Texture> texturesMap = new HashMap<String, Texture>();
+    private static String[] imageNames;
 
-    ArrayList<BufferedImage> tempImageList = new ArrayList<BufferedImage>();
-    ArrayList<String> tempImageNames = new ArrayList<String>();
+    private static ArrayList<BufferedImage> tempImageList = new ArrayList<BufferedImage>();
+    private static ArrayList<String> tempImageNames = new ArrayList<String>();
 
-    public Images(String folderPath, GLProfile glprofile){
+    private static GLProfile glprofile;
+
+    public static void init(GLProfile glp) {
+        glprofile = glp;
         //Load the images (see recursiveImageLoad)
-        recursiveImageLoad(folderPath);
-
-        imageList = new BufferedImage[tempImageList.size()];
-        textureList = new Texture[tempImageList.size()];
-        imageNames = new String[tempImageNames.size()];
-
-        // Load tempImageList into imageList
-        for(int i = 0; i < imageList.length; i++){
-            imageList[i] = tempImageList.get(i);
-            textureList[i] = AWTTextureIO.newTexture(glprofile, tempImageList.get(i), false);
-        }
-        // Load tempImageNames into imageNames
-        for(int i = 0; i < imageNames.length; i++)
-            imageNames[i] = tempImageNames.get(i);
+        
+        System.out.println("Loading images............");
+        recursiveImageLoad("img");
+        imageNames = tempImageNames.toArray(new String[tempImageNames.size()]);
     }
-    // Load images via a depth-first search for them.
-    private void recursiveImageLoad(String folderPath){
-        // New file from the path
+    // Load images using recursive tree traversal
+    private static void recursiveImageLoad(String folderPath){
         File folder = new File(folderPath);
-        //System.out.println(folderPath);
-        // If folder is actually a folder (not an image)...
-        if(!folder.toString().endsWith(".png")){
-            // Get the contents of the folder
+
+
+        if (!folder.exists()) {
+            System.err.println("Image folder/file does not exist: " + folder.getAbsolutePath());
+            return;
+        }
+
+        if (folder.isDirectory()) {
             File[] contents = folder.listFiles();
-            // Search the contents of the folder for images
+            if (contents == null) {
+                return;
+            }
             for (File content : contents) {
                 recursiveImageLoad(content.getAbsolutePath());
             }
+            return;
         }
-        // If folder is an image...
-        else {
-            // ImageIO error handling
+
+        if (!folder.getName().toLowerCase().endsWith(".png")) {
+            return;
+        }
+
+        try {
+            BufferedImage image = ImageIO.read(folder);
+            if (image == null) {
+                System.err.println("Could not decode PNG: " + folder.getAbsolutePath());
+                return;
+            }
+
+            String fileName = folder.getName();
+            String imageName = fileName.substring(0, fileName.length() - 4);
+            imagesMap.put(imageName, image);
+            tempImageList.add(image);
+            tempImageNames.add(imageName);
+
+            if (glprofile != null) {
+                texturesMap.put(imageName, AWTTextureIO.newTexture(glprofile, image, false));
+            }
+        } catch(Exception e){
+            System.err.println("Could not load image: " + folder.getAbsolutePath());
+            e.printStackTrace();
+        }
+    }
+    public static BufferedImage getImage(String name){
+        BufferedImage image = imagesMap.get(name);
+        if (image == null) {
+            System.err.println("Missing image for key: '" + name + "' (folder contains " + imagesMap.size() + " images)");
             try {
-                // Add this image to the list
-                tempImageList.add(ImageIO.read(folder));
-                // Add its name to the list of names
-                tempImageNames.add(folder.getName().replace(".png", ""));
-            } catch(Exception e){
-                // ImageIO shouldn't throw errors bruh
-                System.out.println("This REALLY shouldn't happen.");
+                image = ImageIO.read(new File("img/missing.png"));
+                System.err.println("Loaded missing.png as a placeholder for missing image.");
+            } catch (Exception e) {
+                System.err.println("Could not load missing.png");
+                e.printStackTrace();
             }
         }
+        return image;
     }
-    public BufferedImage getImage(String name){
-        for(int i = 0; i < imageNames.length; i++){
-            if(imageNames[i].equals(name)){
-                return imageList[i];
-            }
-        }
-        return null;
+    public static Texture getTexture(String name){
+        return texturesMap.get(name);
     }
-    public BufferedImage[] getImageList(){
-        return imageList;
-    }
-    public String[] getImageNames(){
+    public static String[] getImageNames(){
         return imageNames;
     }
-    public int getNumImages(){
-        return imageList.length;
-    }
-    public BufferedImage getImage(int id){
-        return imageList[id];
-    }
-    public Texture getTexture(String name){
-        for(int i = 0; i < imageNames.length; i++){
-            if(imageNames[i].equals(name)){
-                return textureList[i];
-            }
-        }
-        return null;
+    public static int getNumImages(){
+        return tempImageNames.size();
     }
     public static Texture[] readSpriteSheet(BufferedImage image, GLProfile profile, int rows, int columns){
     
@@ -125,5 +134,6 @@ public class Images {
         }
         return result;
     }
+    
 
 }
