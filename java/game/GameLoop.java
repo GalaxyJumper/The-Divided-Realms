@@ -21,6 +21,7 @@ import gui.Camera;
 public class GameLoop {
     public static final float ONE_OVER_SQRT2 = (float)(1f / Math.sqrt(2));
     private static boolean running = false;
+    // M A P  T O O L  M O D E //
     public static final boolean mapToolMode = false;
     // Timing
     private static int framesLastSecond = 0;
@@ -52,11 +53,11 @@ public class GameLoop {
 
                 CookingSystem.setup();
                 
-                for(int i = 0; i < 25; i++){
-                    enemies.add(new Slime(5 + Math.random() * 10, 5 + Math.random() * 10));
+                for(int i = 0; i < 8; i++){
+                    enemies.add(new Slime(10 + Math.random() * 20, 10 + Math.random() * 20));
                 }
-                for(int i = 0; i < 12; i++){
-                    enemies.add(new Bee(5 + Math.random() * 20, 5 + Math.random() * 20));
+                for(int i = 0; i < 4; i++){
+                    enemies.add(new Bee(5 + Math.random() * 30, 5 + Math.random() * 30));
                 }
 
                 //new Sounds();

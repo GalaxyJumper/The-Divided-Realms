@@ -37,12 +37,11 @@ import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 
-import org.w3c.dom.Text;
 public class MapToolGUI {
     
     static GLProfile glprofile = GLProfile.getDefault();
 
-    static Images images;
+    static Images Images;
 
     static Images tileImages;
 
@@ -115,10 +114,7 @@ public class MapToolGUI {
         // coordinate system origin at lower left with width and height same as the window
         glu = new GLU();
         //glu.gluOrtho2D( 0.0f, width, 0.0f, height );
-
-        images = new Images("img", glprofile);
-        tileImages = new Images("img/tiles", glprofile);
-        menuTexture = images.getTexture("Pathway to Eternity");
+        menuTexture = Images.getTexture("Pathway to Eternity");
 
 
         glu.gluOrtho2D( 0.0f, width, 0.0f, height );
@@ -146,9 +142,9 @@ public class MapToolGUI {
 		gl2.glLoadIdentity();
 
         gl2.setSwapInterval(1); // set to 0 to remove fps cap (turn off VSync)
-        shadowSquare = AWTTextureIO.newTexture(glprofile, toGlass(images.getImage("grass")), false);
+        shadowSquare = AWTTextureIO.newTexture(glprofile, toGlass(Images.getImage("grass")), false);
         try {
-            playerIdle = Images.readSpriteSheet(images.getImage("player1Idle"), glprofile, 2, 2);
+            playerIdle = Images.readSpriteSheet(Images.getImage("player1Idle"), glprofile, 2, 2);
             bgTexture = MapToolGUI.getTextureFromFile(new File("img/Imagation.png"));
             mapTextures = new Texture[Map.currentMap().getHeightChunks()][Map.currentMap().getWidthChunks()][Map.HEIGHT];
             
@@ -165,15 +161,15 @@ public class MapToolGUI {
             e.printStackTrace();
         }
         dashAnimations = new Animation[]{
-            new Animation(images.getImage("playerQuickDash").getSubimage(0, 0, 96, 24), 4, 1, 4, 100, false),
+            new Animation(Images.getImage("playerQuickDash").getSubimage(0, 0, 96, 24), 4, 1, 4, 100, false),
             
-            new Animation(images.getImage("playerQuickDash").getSubimage(0, 24, 96, 24), 4, 1, 4, 100, false),
+            new Animation(Images.getImage("playerQuickDash").getSubimage(0, 24, 96, 24), 4, 1, 4, 100, false),
             
-            new Animation(images.getImage("playerQuickDash").getSubimage(0, 48, 96, 24), 4, 1, 4, 100, false),
+            new Animation(Images.getImage("playerQuickDash").getSubimage(0, 48, 96, 24), 4, 1, 4, 100, false),
             
-            new Animation(images.getImage("playerQuickDash").getSubimage(0, 72, 96, 24), 4, 1, 4, 100, false)
+            new Animation(Images.getImage("playerQuickDash").getSubimage(0, 72, 96, 24), 4, 1, 4, 100, false)
         };
-        blockAnimation = new Animation(images.getImage("blockSheet"), 4, 4, 16, 25, false);
+        blockAnimation = new Animation(Images.getImage("blockSheet"), 4, 4, 16, 25, false);
 
 
     }
@@ -215,7 +211,7 @@ public class MapToolGUI {
         }
 
         MapToolGUI.textureQuad(gl2, 
-            AWTTextureIO.newTexture(glprofile, images.getImage("image (13)").getSubimage(0, 0, 36, 72), false),
+            AWTTextureIO.newTexture(glprofile, Images.getImage("image (13)").getSubimage(0, 0, 36, 72), false),
             new float[] {11.5f, 4.24264f, 11.5f},
             new float[] {10f, 4.24264f, 10f},
             new float[] {10f, 0f, 10f},
@@ -223,21 +219,21 @@ public class MapToolGUI {
         );
 
         MapToolGUI.textureQuad(gl2, 
-            AWTTextureIO.newTexture(glprofile, images.getImage("image (13)"), false),
+            AWTTextureIO.newTexture(glprofile, Images.getImage("image (13)"), false),
             new float[] {13f, 4.24264f, 10f},
             new float[] {10f, 4.24264f, 13f},
             new float[] {10f, 0f, 13f},
             new float[] {13f, 0f, 10f}
         );        
         MapToolGUI.textureQuad(gl2, 
-            AWTTextureIO.newTexture(glprofile, images.getImage("image (13)").getSubimage(36, 0, 36, 72), false),
+            AWTTextureIO.newTexture(glprofile, Images.getImage("image (13)").getSubimage(36, 0, 36, 72), false),
             new float[] {13f, 4.24264f, 13f},
             new float[] {11.5f, 4.24264f, 11.5f},
             new float[] {11.5f, 0f, 11.5f},
             new float[] {13f, 0f, 13f}
         );
         MapToolGUI.textureQuad(gl2, 
-            AWTTextureIO.newTexture(glprofile, images.getImage("image (18)"), false),
+            AWTTextureIO.newTexture(glprofile, Images.getImage("image (18)"), false),
             new float[] {13f, 2.8f, 10.6f},
             new float[] {10f, 2.8f, 10.6f},
             new float[] {10f, 0.6f, 12.6f},
@@ -245,7 +241,7 @@ public class MapToolGUI {
         ); 
 
         MapToolGUI.textureQuad(gl2, 
-            AWTTextureIO.newTexture(glprofile, images.getImage("image (22)"), false),
+            AWTTextureIO.newTexture(glprofile, Images.getImage("image (22)"), false),
             new float[] {12.8f, 3.5f, 10.6f},
             new float[] {10.2f, 3.5f, 10.6f},
             new float[] {10.2f, 1.3f, 12.2f},
@@ -297,7 +293,7 @@ public class MapToolGUI {
                 float noiseValue = noise.GetNoise(24 * (a + 1 + sysTime),  24 * (b));
                 Texture texture = 
                     toWater(
-                        images.getImage(
+                        Images.getImage(
                             "water " + (Math.round(Math.abs(noise.GetNoise(20 * a, 20 * b))) + 1)
                         ), 
                         noiseValue
@@ -356,7 +352,7 @@ public class MapToolGUI {
                                 endXoffset = 1;
                                 endYoffset = 1;
                                 if(layer == currentChunk.getHeightAt(x2, y2))
-                                MapToolGUI.textureQuad(gl, images.getTexture("grass_clifftop_BL"), 
+                                MapToolGUI.textureQuad(gl, Images.getTexture("grass_clifftop_BL"), 
                                     new float[] {1f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2}, 
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2},
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 1f + 1f*(float)y2}, 
@@ -370,7 +366,7 @@ public class MapToolGUI {
                                 endXoffset = 1;
                                 endYoffset = 1;
                                 if(layer == currentChunk.getHeightAt(x2, y2))
-                                MapToolGUI.textureQuad(gl, images.getTexture("grass_clifftop_TR"), 
+                                MapToolGUI.textureQuad(gl, Images.getTexture("grass_clifftop_TR"), 
                                     new float[] {1f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2}, 
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2},
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 1f + 1f*(float)y2}, 
@@ -383,7 +379,7 @@ public class MapToolGUI {
                                 endXoffset = 0;
                                 endYoffset = 1;
                                 if(layer == currentChunk.getHeightAt(x2, y2))
-                                MapToolGUI.textureQuad(gl, images.getTexture("grass_clifftop_BR"), 
+                                MapToolGUI.textureQuad(gl, Images.getTexture("grass_clifftop_BR"), 
                                     new float[] {1f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2}, 
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2},
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 1f + 1f*(float)y2}, 
@@ -397,7 +393,7 @@ public class MapToolGUI {
                                 endXoffset = 0;
                                 endYoffset = 1;
                                 if(layer == currentChunk.getHeightAt(x2, y2))
-                                MapToolGUI.textureQuad(gl, images.getTexture("grass_clifftop_TL"), 
+                                MapToolGUI.textureQuad(gl, Images.getTexture("grass_clifftop_TL"), 
                                     new float[] {1f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2}, 
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 0.0f + 1f*(float)y2},
                                     new float[] {0.0f + 1f*(float)x2, 0f + layer, 1f + 1f*(float)y2}, 
@@ -414,12 +410,12 @@ public class MapToolGUI {
                                     TextureCoords cliffTextureCoords;
                                     // this isn't the top layer, so it doesn't need grass
                                     if (layer != currentChunk.getCliffHeightAt(x2, y2) + currentChunk.getHeightAt(x2, y2) - 1){
-                                        cliffTexture = images.getTexture("cliffside_dark");
+                                        cliffTexture = Images.getTexture("cliffside_dark");
                                         cliffTextureCoords = cliffTexture.getImageTexCoords();
                                     } 
                                     // this is the top layer so it needs grass
                                     else {                                    
-                                        cliffTexture = images.getTexture("cliffgrass_dark");
+                                        cliffTexture = Images.getTexture("cliffgrass_dark");
                                         cliffTextureCoords = cliffTexture.getImageTexCoords();
                                     }
                                     
@@ -435,7 +431,7 @@ public class MapToolGUI {
                                     if(layer == currentChunk.getHeightAt(x2, y2)){
                                         MapToolGUI.textureQuad(
                                             gl, 
-                                            images.getTexture("cliffshadow (2)"), 
+                                            Images.getTexture("cliffshadow (2)"), 
                                             new float[] {xTiles + endXoffset, layer + 1.2f, yTiles + endYoffset}, 
                                             new float[] { xTiles + startXoffset, layer + 1.2f, yTiles + startYoffset}, 
                                             new float[] { xTiles + startXoffset, layer, yTiles + startYoffset}, 
@@ -444,7 +440,7 @@ public class MapToolGUI {
                                         
                                         MapToolGUI.textureQuad(
                                             gl, 
-                                            images.getTexture("cliffshadow (2)"), 
+                                            Images.getTexture("cliffshadow (2)"), 
                                             new float[] {xTiles + endXoffset, layer, yTiles + endYoffset + 1f}, 
                                             new float[] { xTiles + startXoffset, layer, yTiles + startYoffset + 1f}, 
                                             new float[] { xTiles + startXoffset, layer, yTiles + startYoffset}, 
@@ -471,7 +467,7 @@ public class MapToolGUI {
                 float yTiles = (10f * (float)MapTool.currentChunkY) + (float)MapTool.currentTileY;
                 float elevation = currentChunk.getHeightAt(MapTool.currentTileX, MapTool.currentTileY) + currentChunk.getCliffHeightAt(MapTool.currentTileX, MapTool.currentTileY);
 
-                MapToolGUI.textureQuad(gl, images.getTexture("Square1"), 
+                MapToolGUI.textureQuad(gl, Images.getTexture("Square1"), 
                     new float[] {1f +   xTiles, elevation, 0.0f + yTiles}, 
                     new float[] {0.0f + xTiles, elevation, 0.0f + yTiles},
                     new float[] {0.0f + xTiles, elevation, 1f +   yTiles}, 
@@ -682,7 +678,7 @@ public class MapToolGUI {
         for(int x = 0; x < 240; x += 24){
             for(int y = 0; y < 240; y += 24){
                 int mapHeight = chunk.getHeightAt(x / 24, y / 24) + chunk.getCliffHeightAt(x / 24, y / 24); 
-                Image tileImage = (Image)images.getImage(chunk.getTileAt(x / 24, y / 24));
+                Image tileImage = (Image)Images.getImage(chunk.getTileAt(x / 24, y / 24));
                 graphics[mapHeight].drawImage(
                     tileImage,
                     x,

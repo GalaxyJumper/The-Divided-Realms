@@ -60,7 +60,7 @@ public class Renderer {
 
     static int[] viewportSize = new int[4];
 
-    static final Dimension RESOLUTION = new Dimension(2160, 1440);
+    static final Dimension RESOLUTION = new Dimension(1080, 720);
 
     private static Deque<GLProfileTask> taskList = new ArrayDeque<GLProfileTask>();
 
@@ -165,17 +165,17 @@ public class Renderer {
         int side = (int)(width * (9.0 / 16.0));
 
         gl2.glViewport(0, (height / 2) - (side / 2), width, side);
+        // Get viewport size
+        gl2.glGetIntegerv(GL2.GL_VIEWPORT, viewportSize, 0);
         if(!texturesLoadad){
             gl2.glMatrixMode(GL2.GL_PROJECTION);
-            glu.gluPerspective(45.0f, (float)width / (float) height, 1.0, 400.0);
+            glu.gluPerspective(45.0f, (float)width / (float) side, 1.0, 400.0);
             gl2.glMatrixMode(GL2.GL_MODELVIEW);
             gl2.glLoadIdentity();
 
             gl2.setSwapInterval(1); // set to 0 to remove fps cap (turn off VSync)
         }
     
-        // Get viewport size
-        gl2.glGetIntegerv(GL2.GL_VIEWPORT, viewportSize, 0);
 
     }
     protected static void loadTextures(){
@@ -306,7 +306,7 @@ public class Renderer {
                 imageName = "Square1";
             }
             textureQuad2D(gl2, Images.getTexture("Square"), barStartX + slotSize * i, viewportSize[3] - slotSize * 2, slotSize, slotSize);
-            textureQuad2D(gl2, Images.getTexture(imageName), (barStartX + 0.1 * slotSize) + (slotSize * i), viewportSize[3] - 1.8 * slotSize, 0.8 * slotSize, 0.8 * slotSize);
+            textureQuad2D(gl2, Images.getTexture(imageName), (barStartX + 0.1 * slotSize) + (slotSize * i), viewportSize[3] - 1.9 * slotSize, 0.8 * slotSize, 0.8 * slotSize);
         }
         
         Renderer.textureQuad2D(gl2, Images.getTexture("tentaclys"), viewportSize[2] - 220, 200, 220, 660);

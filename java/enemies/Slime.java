@@ -33,19 +33,20 @@ public class Slime extends Enemy{
         super(x, y);
         this.damage = 75;
         this.maxHealth = 100;
+        this.pathfindingTarget = new double[]{x, y};
     }
 
     @Override
     public void update() {
 
         int now = (int) System.currentTimeMillis();
+        if(GameLoop.deltaTime < 20){
+            xPos += xVel * GameLoop.deltaTime; 
+            yPos += yVel * GameLoop.deltaTime;
 
-        xPos += xVel * GameLoop.deltaTime; 
-        yPos += yVel * GameLoop.deltaTime;
-
-        yVel *= 1 - (0.05 * GameLoop.deltaTime);
-        xVel *= 1 - (0.05 * GameLoop.deltaTime);
-
+            yVel *= 1 - (0.05 * GameLoop.deltaTime);
+            xVel *= 1 - (0.05 * GameLoop.deltaTime);
+        }
         hitbox = new double[]{xPos - 0.5, yPos - 0.5, 1, 1};
 
         double distanceToTarget = GameLoop.dist(xPos, yPos, pathfindingTarget[0], pathfindingTarget[1]);
