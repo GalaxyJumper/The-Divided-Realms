@@ -60,6 +60,8 @@ public class Renderer {
 
     static int[] viewportSize = new int[4];
 
+    static int blackBarHeight = 0;
+
     static final Dimension RESOLUTION = new Dimension(1080, 720);
 
     private static Deque<GLProfileTask> taskList = new ArrayDeque<GLProfileTask>();
@@ -165,6 +167,8 @@ public class Renderer {
         int side = (int)(width * (9.0 / 16.0));
 
         gl2.glViewport(0, (height / 2) - (side / 2), width, side);
+        blackBarHeight = (height / 2) - (side / 2);
+        
         // Get viewport size
         gl2.glGetIntegerv(GL2.GL_VIEWPORT, viewportSize, 0);
         if(!texturesLoadad){
@@ -175,7 +179,6 @@ public class Renderer {
 
             gl2.setSwapInterval(1); // set to 0 to remove fps cap (turn off VSync)
         }
-    
 
     }
     protected static void loadTextures(){
@@ -977,6 +980,9 @@ public class Renderer {
     }
     public static void addTask(GLProfileTask g){
         taskList.add(g);
+    }
+    public static int getBlackBarHeight(){
+        return blackBarHeight;
     }
 
 }

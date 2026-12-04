@@ -69,7 +69,7 @@ public class GameLoop {
                         lastSecondTime = now;
                         framesLastSecond = framesThisSecond;
                         framesThisSecond = 0;
-                        System.out.println(framesLastSecond);
+                        ///System.out.println(framesLastSecond);
                     }
 
 

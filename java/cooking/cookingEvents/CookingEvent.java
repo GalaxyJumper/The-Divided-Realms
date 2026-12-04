@@ -24,7 +24,7 @@ public abstract class CookingEvent {
     }
 
     public static CookingEvent fromEventData(String eventData){
-        String[] classData = eventData.split(", ");
+        String[] classData = eventData.split(", "); 
         switch(classData[0]){
             case "add":
                 return new AddIngredientEvent(
