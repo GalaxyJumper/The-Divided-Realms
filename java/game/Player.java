@@ -148,7 +148,7 @@ public class Player {
         
 
         double mouseX = Input.getMouseX();
-        double mouseY = Input.getMouseY();
+        double mouseY = Input.getMouseYWithBlackBars();
 
         double magnitude = GameLoop.dist(xOnScreen, yOnScreen, mouseX, mouseY);
         xAdd = (mouseX - xOnScreen) / magnitude * 0.15;
@@ -207,7 +207,8 @@ public class Player {
         int[] viewportSize = Renderer.getViewportSize();
         int slotSize = (int)(100.0 * (double)viewportSize[2] / 1080.0);
         int barStartX = viewportSize[2] / 2 - slotSize * 5;
-
+        System.out.println("Bar start x: " + barStartX);
+        System.out.println("Mouse x: " + Input.getMouseX());
         if(e.getKeyCode() >= 49 && e.getKeyCode() <= 57 
         && Input.mouseInRect(new Rectangle(barStartX, viewportSize[3] - slotSize * 2, slotSize * 10, slotSize))){
 

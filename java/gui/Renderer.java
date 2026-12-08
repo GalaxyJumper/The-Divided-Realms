@@ -168,7 +168,7 @@ public class Renderer {
 
         gl2.glViewport(0, (height / 2) - (side / 2), width, side);
         blackBarHeight = (height / 2) - (side / 2);
-        
+
         // Get viewport size
         gl2.glGetIntegerv(GL2.GL_VIEWPORT, viewportSize, 0);
         if(!texturesLoadad){
@@ -984,5 +984,7 @@ public class Renderer {
     public static int getBlackBarHeight(){
         return blackBarHeight;
     }
-
+    public static GLCanvas getGLCanvas(){
+        return glcanvas;
+    }
 }

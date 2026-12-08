@@ -54,13 +54,9 @@ public class Input implements KeyListener, MouseListener{
             int[] viewport = Renderer.getViewportSize();
 
 
-            mouseX = e.getX() * ((double)viewport[2] / Renderer.getResolution().getWidth()) + viewport[0];                                // offset for player height
-            mouseY = e.getY() * ((double)viewport[3] / Renderer.getResolution().getHeight()) + viewport[1] - Renderer.getBlackBarHeight() * 1.5; 
+            mouseX = getMouseX();                          // offset for player height
+            mouseY = getMouseY(); 
         
-            System.out.println("Mouse pressed at: " + e.getX() + ", " + e.getY());
-            System.out.println("Mouse ACTUALLY Pressed at: " + mouseX + ", " + mouseY + "\n | Viewport: " + viewport[0] + ", " + viewport[1] + ", " + viewport[2] + ", " + viewport[3]);
-            System.out.println("Renderer resolution: " + Renderer.getResolution().getWidth() + ", " + Renderer.getResolution().getHeight());
-            System.out.println("Black bar height: " + Renderer.getBlackBarHeight());
 
             e = new MouseEvent((Component)e.getComponent(), e.getID(), e.getWhen(), e.getModifiers(), (int)mouseX, (int)mouseY, e.getClickCount(), e.isPopupTrigger());
             GameLoop.handleMouseClick(e);
@@ -82,9 +78,27 @@ public class Input implements KeyListener, MouseListener{
 
     }
     public static int getMouseX(){
+        Point mouseOnScreen = MouseInfo.getPointerInfo().getLocation();
+        Point canvasOnScreen = Renderer.getGLCanvas().getLocationOnScreen();
+        int x = mouseOnScreen.x - canvasOnScreen.x;
+        int[] viewport = Renderer.getViewportSize();
+        mouseX = x * ((double)viewport[2] / Renderer.getResolution().getWidth()) + viewport[0];     
         return (int)mouseX;
     }
     public static int getMouseY(){
+        Point mouseOnScreen = MouseInfo.getPointerInfo().getLocation();
+        Point canvasOnScreen = Renderer.getGLCanvas().getLocationOnScreen();
+        int y = mouseOnScreen.y - canvasOnScreen.y;
+        int[] viewport = Renderer.getViewportSize();
+        mouseY = y * ((double)viewport[3] / Renderer.getResolution().getHeight()) + viewport[1];     
+        return (int)mouseY;
+    }
+    public static int getMouseYWithBlackBars(){
+        Point mouseOnScreen = MouseInfo.getPointerInfo().getLocation();
+        Point canvasOnScreen = Renderer.getGLCanvas().getLocationOnScreen();
+        int y = mouseOnScreen.y - canvasOnScreen.y;
+        int[] viewport = Renderer.getViewportSize();
+        mouseY = y * ((double)viewport[3] / Renderer.getResolution().getHeight()) + viewport[1] - Renderer.getBlackBarHeight();     
         return (int)mouseY;
     }
     public static boolean mouseInRect(Rectangle r){
