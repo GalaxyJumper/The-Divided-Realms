@@ -69,7 +69,7 @@ public class GameLoop {
                         lastSecondTime = now;
                         framesLastSecond = framesThisSecond;
                         framesThisSecond = 0;
-                        ///System.out.println(framesLastSecond);
+                        System.out.println(framesLastSecond);
                     }
 
 
@@ -97,7 +97,7 @@ public class GameLoop {
                         if(rectangleCollide(enemies.get(i).getHitbox(), Player.getHitbox())){
                             double distanceToTarget = GameLoop.dist(enemies.get(i).getxPos(), enemies.get(i).getyPos(), Player.getxPos(), Player.getyPos());
 
-                            if((int)System.currentTimeMillis() - Player.getLastHit() > 700){
+                            if((int)System.currentTimeMillis() - Player.getLastHit() > 700 && (int)System.currentTimeMillis() - Player.getLastDash() > 1000){
                                 Player.applyDamage(enemies.get(i).getDamage());
                                 System.out.println(Player.getHealth());
                                 Player.applyVelocity(

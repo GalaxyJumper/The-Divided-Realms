@@ -22,6 +22,7 @@ public class TimedHitEvent extends CookingEvent{
     }
     @Override
     public void update() {
+        // update() only gets called when the event is active. The first time it gets called, set the start time.
         if(startTime == -1){
             startTime = System.currentTimeMillis();
         }

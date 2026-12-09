@@ -46,10 +46,14 @@ public class Renderer {
 
     static final Frame frame = new Frame( "Divided Realms Re-attempt" );
 
+    static double startTime = (double)System.currentTimeMillis();
+
     static Texture bgTexture= null;
     static Texture[][][] mapTextures = null; 
     static Texture[] playerIdle = null;
     static Texture shadowSquare = null;
+    static Texture waterTexture = null;
+    static int noiseValue = 0;
 
     static Animation[] dashAnimations;
     static Animation blockAnimation;
@@ -188,6 +192,16 @@ public class Renderer {
         }
         
         shadowSquare = AWTTextureIO.newTexture(glprofile, toGlass(Images.getImage("grass")), false);
+
+
+        waterTexture = 
+            toWater(
+                Images.getImage(
+                    "water " + (Math.round(Math.abs(noise.GetNoise(20 * 0, 20 * 0))) + 1)
+                ), 
+                noiseValue
+            );
+
         try {
             playerIdle = Images.readSpriteSheet(Images.getImage("player1Idle"), glprofile, 2, 2);
             bgTexture = Renderer.getTextureFromFile(new File("img/Imagation.png"));
@@ -232,6 +246,7 @@ public class Renderer {
 
         textureQuad2D(gl2, bgTexture, 0, Renderer.getHeight(), Renderer.getWidth(), -Renderer.getHeight());
 
+        renderWater(gl2);
 
         for(int h = 0; h < Map.HEIGHT; h++){
             renderGroundLayer(gl2, h);
@@ -507,6 +522,29 @@ public class Renderer {
     public static void renderEnvironment(){
         
     }
+    public static void renderWater(GL2 gl){
+        for(int y = 0; y < Map.currentMap().getHeightChunks(); y++){
+            for(int x = 0; x < Map.currentMap().getWidthChunks(); x ++){
+                Chunk currentChunk = Map.currentMap().getChunk(x, y);
+                for(int y2 = 0; y2 < 10; y2++){
+                    for(int x2 = 0; x2 < 10; x2++){
+                        int layer = currentChunk.getHeightAt(x2, y2);
+                        if(currentChunk.getTileAt(x2, y2).startsWith("water")){ 
+                            
+                            float sysTime = (float)( ((double) System.currentTimeMillis() - startTime) / 1000.0);
+                            Renderer.textureQuad(gl, waterTexture, 
+                                new float[] {1f + 1f*(float)x2 + 10f * x, -0.5f + layer + 0.5f * getNoiseValue(x2 + 1, y2, sysTime),      1f*(float)y2 + 10f * y}, 
+                                new float[] {     1f*(float)x2 + 10f * x, -0.5f + layer + 0.5f * getNoiseValue(x2, y2, sysTime),              1f*(float)y2 + 10f * y},
+                                new float[] {     1f*(float)x2 + 10f * x, -0.5f + layer + 0.5f * getNoiseValue(x2, y2 + 1, sysTime),     1f + 1f*(float)y2 + 10f * y}, 
+                                new float[] {1f + 1f*(float)x2 + 10f * x, -0.5f + layer + 0.5f * getNoiseValue(x2 + 1, y2 + 1, sysTime), 1f + 1f*(float)y2 + 10f * y}
+                            );
+
+                        }
+                    }
+                }
+            }
+        }
+    }
     public static void renderGroundLayer(GL2 gl, int layer){
         
         for(int y = 0; y < Map.currentMap().getHeightChunks(); y++){
@@ -524,22 +562,6 @@ public class Renderer {
                     );
                 } 
                 /* WATER STUFF ======================================
-                float a = 10;
-                float b = 10;
-                float noiseValue = noise.GetNoise(24 * (a + 1 + sysTime),  24 * (b));
-                Texture texture = 
-                    toWater(
-                        Images.getImage(
-                            "water " + (Math.round(Math.abs(noise.GetNoise(20 * a, 20 * b))) + 1)
-                        ), 
-                        noiseValue
-                    );
-                Renderer.textureQuad(gl, texture, 
-                    new float[] {1f + 1f*(float)a, -1f + layer + 0.3f * noiseValue,      1f*(float)b}, 
-                    new float[] {     1f*(float)a, -1f + layer + 0.3f * noiseValue,      1f*(float)b},
-                    new float[] {     1f*(float)a, -1f + layer + 0.3f * noiseValue, 1f + 1f*(float)b}, 
-                    new float[] {1f + 1f*(float)a, -1f + layer + 0.3f * noiseValue, 1f + 1f*(float)b}
-                );
                 THIS CODE IS VERY MUCH ALIVE I AM PUTTING IT IN CRYO FOR NOW
                 */ 
 
@@ -548,6 +570,7 @@ public class Renderer {
                 // Render cliff sides
                 for(int y2 = 0; y2 < 10; y2++){
                     for(int x2 = 0; x2 < 10; x2++){
+
                         if(layer >= currentChunk.getHeightAt(x2, y2) && layer < currentChunk.getHeightAt(x2, y2) + currentChunk.getCliffHeightAt(x2, y2)){
                             boolean noCliffs = false;
                             String cliffData = currentChunk.getCliffDirAt(x2, y2);
@@ -949,6 +972,17 @@ public class Renderer {
             for(int y = 0; y < 240; y += 24){
                 int mapHeight = chunk.getHeightAt(x / 24, y / 24) + chunk.getCliffHeightAt(x / 24, y / 24); 
                 Image tileImage = (Image)Images.getImage(chunk.getTileAt(x / 24, y / 24));
+                // if water, add sand to the layer below
+                if(chunk.getTileAt(x / 24, y / 24).startsWith("water")){
+                    // graphics[mapHeight - 1].drawImage(
+                    //     Images.getImage("sand"), 
+                    //     x, 
+                    //     y, 
+                    //     null
+                    // );
+                    // isLayerEmpty[mapHeight - 1] = false;
+                    tileImage = new BufferedImage(24, 24, BufferedImage.BITMASK);
+                }
                 graphics[mapHeight].drawImage(
                     tileImage,
                     x,
@@ -964,6 +998,11 @@ public class Renderer {
             if(isLayerEmpty[i]) textures[i] = null;
         }
         return textures;
+    }
+    public static float getNoiseValue(float x, float y, float sysTime){
+        
+        float noiseValue = noise.GetNoise(24 * (x + 1 + sysTime),  24 * (y));
+        return noiseValue;
     }
     public static int getWidth(){
         return Renderer.getViewportSize()[2];
