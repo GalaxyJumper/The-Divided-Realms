@@ -1,12 +1,12 @@
 {
     "java.project.referencedLibraries": [
-        "c:\\Users\\Default.OLIVER-LAPTOP\\Java Projects\\The-Divided-Realms\\lib\\json-simple-1.1.1.jar",
-        "c:\\Users\\Default.OLIVER-LAPTOP\\Java Projects\\The-Divided-Realms\\lib\\jogl-all.jar",
-        "c:\\Users\\Default.OLIVER-LAPTOP\\Java Projects\\The-Divided-Realms\\lib\\jogl-all-natives-windows-amd64.jar",
-        "c:\\Users\\Default.OLIVER-LAPTOP\\Java Projects\\The-Divided-Realms\\lib\\gluegen-rt.jar",
-        "c:\\Users\\Default.OLIVER-LAPTOP\\Java Projects\\The-Divided-Realms\\lib\\jogl-all-natives-linux-amd64.jar",
-        "c:\\Users\\Default.OLIVER-LAPTOP\\Java Projects\\The-Divided-Realms\\lib\\gluegen-rt-natives-windows-amd64.jar",
-        "c:\\Users\\Default.OLIVER-LAPTOP\\Java Projects\\The-Divided-Realms\\lib\\gluegen-rt-natives-linux-amd64.jar"
+        "json-simple-1.1.1.jar",
+        "jogl-all.jar",
+        "jogl-all-natives-windows-amd64.jar",
+        "gluegen-rt.jar",
+        "jogl-all-natives-linux-amd64.jar",
+        "gluegen-rt-natives-windows-amd64.jar",
+        "gluegen-rt-natives-linux-amd64.jar"
     ],
     "java.debug.settings.vmArgs": "--add-exports java.base/java.lang=ALL-UNNAMED --add-exports java.desktop/sun.awt=ALL-UNNAMED --add-exports java.desktop/sun.java2d=ALL-UNNAMED --illegal-access=permit",
     "java.project.sourcePaths": [
