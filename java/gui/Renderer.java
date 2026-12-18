@@ -30,17 +30,32 @@ import java.awt.Transparency;
 import java.awt.event.WindowListener;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Scanner;
 public class Renderer {
     final static float SQRT_2 = (float)Math.sqrt(2);
     static GLProfile glprofile;
     static GLCapabilities glcapabilities;
     static GLCanvas glcanvas;
     private static GLU glu;
+    public static int bloomShader;
+    public static int vertShader;
+    public static int shaderProgram;
+
+    static int textureLoc    ;
+    static int resolutionLoc ;
+    static int thresholdLoc  ;
+    static int spreadLoc     ;
+    static int intensityLoc  ;
+
+    private static int[] frameBuffer = new int[1];
+    private static int[] renderedTexture = new int[1];
 
     static FastNoise noise = new FastNoise(5);
 
@@ -172,7 +187,10 @@ public class Renderer {
 
         gl2.glViewport(0, (height / 2) - (side / 2), width, side);
         blackBarHeight = (height / 2) - (side / 2);
-
+        if(blackBarHeight < 0){
+            blackBarHeight = 0;
+        }
+        System.out.println("BB height: " + blackBarHeight);
         // Get viewport size
         gl2.glGetIntegerv(GL2.GL_VIEWPORT, viewportSize, 0);
         if(!texturesLoadad){
@@ -182,7 +200,40 @@ public class Renderer {
             gl2.glLoadIdentity();
 
             gl2.setSwapInterval(1); // set to 0 to remove fps cap (turn off VSync)
-        }
+        }   
+
+        int fragShader = createAndCompileFragShader(gl2, "glsl/bloomshader.glsl");
+        int vertShader = createAndCompileVertShader(gl2, "glsl/postprocess_vertex.glsl");
+
+        shaderProgram = gl2.glCreateProgram();
+        gl2.glAttachShader(shaderProgram, fragShader);
+        gl2.glAttachShader(shaderProgram, vertShader);
+        gl2.glLinkProgram(shaderProgram);
+        gl2.glValidateProgram(shaderProgram);
+
+        
+        textureLoc = gl2.glGetUniformLocation(shaderProgram, "u_texture");
+        resolutionLoc = gl2.glGetUniformLocation(shaderProgram, "u_resolution");
+        thresholdLoc = gl2.glGetUniformLocation(shaderProgram, "u_threshold");
+        spreadLoc = gl2.glGetUniformLocation(shaderProgram, "u_bloomSpread");
+        intensityLoc = gl2.glGetUniformLocation(shaderProgram, "u_bloomIntensity");
+
+
+        gl2.glGenFramebuffers(1, frameBuffer, 0);
+        gl2.glBindFramebuffer(GL2.GL_FRAMEBUFFER, frameBuffer[0]);
+
+
+        gl2.glGenTextures(1, renderedTexture, 0);
+        gl2.glBindTexture(GL2.GL_TEXTURE_2D, renderedTexture[0]);
+
+        gl2.glTexImage2D(GL2.GL_TEXTURE_2D, 0, GL2.GL_RGB, width, height, 0, GL2.GL_RGB, GL2.GL_UNSIGNED_BYTE, null);
+
+        
+        gl2.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_NEAREST);
+        gl2.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_NEAREST);
+
+        gl2.glFramebufferTexture2D(GL2.GL_FRAMEBUFFER, GL2.GL_COLOR_ATTACHMENT0, GL2.GL_TEXTURE_2D, renderedTexture[0], 0);
+
 
     }
     protected static void loadTextures(){
@@ -237,7 +288,8 @@ public class Renderer {
     protected static void render( GL2 gl2, int width, int height ) {
 
         
-        
+        gl2.glBindFramebuffer(GL2.GL_FRAMEBUFFER, frameBuffer[0]);
+
         frame.requestFocusInWindow();
 
         while(!taskList.isEmpty()){
@@ -341,6 +393,27 @@ public class Renderer {
         CookingSystem.drawUI(gl2);
         CookingSystem.updateRequiringGL(gl2);
         Player.updateRequiringGL(gl2);
+        GLU glu = GLU.createGLU(gl2);
+        int error;
+        
+        gl2.glBindFramebuffer(GL.GL_FRAMEBUFFER, 0);
+        gl2.glUseProgram(shaderProgram);
+        // After glUseProgram(shaderProgram):
+        gl2.glUniform1i(textureLoc, 0); // sampler uses texture unit 0
+        gl2.glUniform2f(resolutionLoc, width, height);
+        gl2.glUniform1f(thresholdLoc, 0.5f);
+        gl2.glUniform1f(spreadLoc, 2.0f);
+        gl2.glUniform1f(intensityLoc, 0.1f);
+
+        textureQuad2D(gl2, renderedTexture[0], 0, height - blackBarHeight, width, -height);
+        
+        // Loop until the OpenGL error queue is completely drained
+        while ((error = gl2.glGetError()) != GL.GL_NO_ERROR) {
+            System.out.printf("[Renderer] OpenGL Error (0x%X): %s%n", 
+                    error, glu.gluErrorString(error));
+        }
+        
+        gl2.glUseProgram(0);
     }
     
     public static void renderPlayer(GL2 gl2){
@@ -738,8 +811,6 @@ public class Renderer {
     }
     public static void textureQuad(GL2 gl, Texture texture, float[] tr, float[] tl, float[] bl, float[] br){
         gl.glBindTexture(GL2.GL_TEXTURE_2D, texture.getTextureObject());
-        gl.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_NEAREST);
-        gl.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_NEAREST);
 
         gl.glEnableClientState(GL2.GL_VERTEX_ARRAY);
         gl.glEnableClientState(GL2.GL_TEXTURE_COORD_ARRAY);
@@ -779,38 +850,6 @@ public class Renderer {
 
         gl.glDisableClientState(GL2.GL_VERTEX_ARRAY);
         gl.glDisableClientState(GL2.GL_TEXTURE_COORD_ARRAY);
-    }
-    
-    public static void renderGame(){
-        glcanvas.display();
-    }
-    public static double[] worldToScreen(double x, double y, double z, GL2 gl){
-             
-        gl.glMatrixMode(GL2.GL_MODELVIEW);
-        gl.glPushMatrix();
-        gl.glLoadIdentity();   
-        gl.glTranslatef(-(float) Camera.getX(), -20f + (float)Camera.getY() * (float)Math.sin(Math.PI/4), -(float)Camera.getY() * (float)Math.cos(Math.PI/4) + 7f); 
-        gl.glRotatef(45f, 1.0f, 0f, 0f);
-        
-
-        double[] model = new double[16];
-        double[] proj = new double[16];
-        int[] viewport = new int[4];
-        double[] results = new double[3];
-        gl.glGetDoublev(GL2.GL_MODELVIEW_MATRIX, model, 0);
-        gl.glGetDoublev(GL2.GL_PROJECTION_MATRIX, proj, 0);
-        gl.glGetIntegerv(GL2.GL_VIEWPORT, viewport, 0);
-        glu.gluProject(
-            x, y, z,
-            model, 0,
-            proj, 0,
-            viewport, 0,
-            results, 0
-        );
-        gl.glPopMatrix();
-        // Result y= screen height - y         (invert result y)
-        results[1] = viewport[3] - results[1];
-        return results;
     }
     public static void textureQuad2D(
         GL2 gl,
@@ -866,7 +905,93 @@ public class Renderer {
 
         gl.glMatrixMode(GL2.GL_MODELVIEW);
     }
+     
+    public static void renderGame(){
+        glcanvas.display();
+    }
+    public static double[] worldToScreen(double x, double y, double z, GL2 gl){
+             
+        gl.glMatrixMode(GL2.GL_MODELVIEW);
+        gl.glPushMatrix();
+        gl.glLoadIdentity();   
+        gl.glTranslatef(-(float) Camera.getX(), -20f + (float)Camera.getY() * (float)Math.sin(Math.PI/4), -(float)Camera.getY() * (float)Math.cos(Math.PI/4) + 7f); 
+        gl.glRotatef(45f, 1.0f, 0f, 0f);
+        
 
+        double[] model = new double[16];
+        double[] proj = new double[16];
+        int[] viewport = new int[4];
+        double[] results = new double[3];
+        gl.glGetDoublev(GL2.GL_MODELVIEW_MATRIX, model, 0);
+        gl.glGetDoublev(GL2.GL_PROJECTION_MATRIX, proj, 0);
+        gl.glGetIntegerv(GL2.GL_VIEWPORT, viewport, 0);
+        glu.gluProject(
+            x, y, z,
+            model, 0,
+            proj, 0,
+            viewport, 0,
+            results, 0
+        );
+        gl.glPopMatrix();
+        // Result y= screen height - y         (invert result y)
+        results[1] = viewport[3] - results[1];
+        return results;
+    }
+    
+    public static void textureQuad2D(
+        GL2 gl,
+        int textureid,
+        double x,
+        double y,
+        double width,
+        double height) {
+
+        int[] viewport = new int[4];
+        gl.glGetIntegerv(GL2.GL_VIEWPORT, viewport, 0);
+
+        gl.glMatrixMode(GL2.GL_PROJECTION);
+        gl.glPushMatrix();
+        gl.glLoadIdentity();
+        gl.glOrtho(
+            0,
+            viewport[2],
+            viewport[3],
+            0,
+            -1,
+            1
+        );
+
+        gl.glMatrixMode(GL2.GL_MODELVIEW);
+        gl.glPushMatrix();
+        gl.glLoadIdentity();
+
+        gl.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_NEAREST);
+        gl.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_NEAREST);
+        gl.glBindTexture(GL2.GL_TEXTURE_2D, textureid);
+
+        gl.glColor4f(1f, 1f, 1f, 1f);
+
+        gl.glBegin(GL2.GL_QUADS);
+            gl.glTexCoord2f(0, 0);
+            gl.glVertex2d(x, y);
+
+            gl.glTexCoord2f(1, 0);
+            gl.glVertex2d(x + width, y);
+
+            gl.glTexCoord2f(1, 1);
+            gl.glVertex2d(x + width, y + height);
+
+            gl.glTexCoord2f(0, 1);
+            gl.glVertex2d(x, y + height);
+        gl.glEnd();
+
+        gl.glPopMatrix();
+
+        gl.glMatrixMode(GL2.GL_PROJECTION);
+        gl.glPopMatrix();
+
+        gl.glMatrixMode(GL2.GL_MODELVIEW);
+    }
     public static Texture getTextureFromFile(File f) throws IOException{
         return AWTTextureIO.newTexture(f, true);
     }
@@ -1025,5 +1150,77 @@ public class Renderer {
     }
     public static GLCanvas getGLCanvas(){
         return glcanvas;
+    }
+    public static int createAndCompileFragShader(GL2 gl, String shaderFilePath){
+        int bloomShader = gl.glCreateShader(GL2.GL_FRAGMENT_SHADER);
+        Scanner scn = null;
+        try {
+            scn = new Scanner(new File(shaderFilePath));
+
+            String shaderSource = "";
+            String line;
+            int totalLength = 0;
+            while(scn.hasNextLine()){
+                line = scn.nextLine();
+                shaderSource += line + "\n";
+                totalLength += line.length() + 1;
+            }
+            gl.glShaderSource(bloomShader, 1, new String[] { shaderSource }, new int[] {totalLength}, 0);
+            gl.glCompileShader(bloomShader); 
+
+            GLU glu = GLU.createGLU(gl);
+            int error;
+            
+            // Loop until the OpenGL error queue is completely drained
+            while ((error = gl.glGetError()) != GL.GL_NO_ERROR) {
+                System.out.printf("[Renderer] OpenGL Error (0x%X): %s%n", 
+                     error, glu.gluErrorString(error));
+            }
+
+
+            scn.close();
+        }
+        catch (FileNotFoundException e){
+            System.out.println("Could not find file: " + shaderFilePath);
+        }
+        System.out.println("Loaded " + shaderFilePath + " with pointer " + bloomShader);
+        
+        return bloomShader;
+    }
+    public static int createAndCompileVertShader(GL2 gl, String shaderFilePath){
+        int bloomShader = gl.glCreateShader(GL2.GL_VERTEX_SHADER);
+        Scanner scn = null;
+        try {
+            scn = new Scanner(new File(shaderFilePath));
+
+            String shaderSource = "";
+            String line;
+            int totalLength = 0;
+            while(scn.hasNextLine()){
+                line = scn.nextLine();
+                shaderSource += line + "\n";
+                totalLength += line.length() + 1;
+            }
+            gl.glShaderSource(bloomShader, 1, new String[] { shaderSource }, new int[] {totalLength}, 0);
+            gl.glCompileShader(bloomShader); 
+
+            GLU glu = GLU.createGLU(gl);
+            int error;
+            
+            // Loop until the OpenGL error queue is completely drained
+            while ((error = gl.glGetError()) != GL.GL_NO_ERROR) {
+                System.out.printf("[Renderer] OpenGL Error (0x%X): %s%n", 
+                     error, glu.gluErrorString(error));
+            }
+
+
+            scn.close();
+        }
+        catch (FileNotFoundException e){
+            System.out.println("Could not find file: " + shaderFilePath);
+        }
+        System.out.println("Loaded " + shaderFilePath + " with pointer " + bloomShader);
+        
+        return bloomShader;
     }
 }

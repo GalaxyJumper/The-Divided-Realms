@@ -48,8 +48,6 @@ public class GameLoop {
                 
                 input = new Input();
                 Renderer.init();
-                // Force renderer to initialize OpenGL and load images before starting the game loop
-                
 
                 CookingSystem.setup();
                 
