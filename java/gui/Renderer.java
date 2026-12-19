@@ -8,6 +8,7 @@ import com.jogamp.opengl.GLCapabilities;
 import com.jogamp.opengl.GLContext;
 import com.jogamp.opengl.GLEventListener;
 import com.jogamp.opengl.GLProfile;
+import com.jogamp.opengl.GLUniformData;
 import com.jogamp.opengl.awt.GLCanvas;
 import com.jogamp.opengl.glu.GLU;
 import com.jogamp.opengl.util.texture.Texture;
@@ -35,6 +36,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Scanner;
@@ -44,15 +46,10 @@ public class Renderer {
     static GLCapabilities glcapabilities;
     static GLCanvas glcanvas;
     private static GLU glu;
-    public static int bloomShader;
-    public static int vertShader;
+    public static Shader bloomShader;
+    public static Shader vertShader;
     public static int shaderProgram;
-
-    static int textureLoc    ;
-    static int resolutionLoc ;
-    static int thresholdLoc  ;
-    static int spreadLoc     ;
-    static int intensityLoc  ;
+    
 
     private static int[] frameBuffer = new int[1];
     private static int[] renderedTexture = new int[1];
@@ -202,21 +199,27 @@ public class Renderer {
             gl2.setSwapInterval(1); // set to 0 to remove fps cap (turn off VSync)
         }   
 
-        int fragShader = createAndCompileFragShader(gl2, "glsl/bloomshader.glsl");
-        int vertShader = createAndCompileVertShader(gl2, "glsl/postprocess_vertex.glsl");
+        
 
+        bloomShader = new Shader(
+            createAndCompileFragShader(gl2, "glsl/bloomshader.glsl"), 
+            new GLUniformData[] {
+                new GLUniformData("u_texture", 0),
+                new GLUniformData("u_resolution", 2, Buffers.newDirectFloatBuffer(new float[]{width, height})),
+                new GLUniformData("u_threshold", 0.2f),
+                new GLUniformData("u_bloomSpread", 2.0f),
+                new GLUniformData("u_bloomIntensity", 0.1f)
+            }
+        );
+        vertShader = new Shader(
+            createAndCompileVertShader(gl2, "glsl/postprocess_vertex.glsl"),
+            new GLUniformData[0]
+        );
         shaderProgram = gl2.glCreateProgram();
-        gl2.glAttachShader(shaderProgram, fragShader);
-        gl2.glAttachShader(shaderProgram, vertShader);
+        gl2.glAttachShader(shaderProgram, bloomShader.getID());
+        gl2.glAttachShader(shaderProgram, vertShader.getID());
         gl2.glLinkProgram(shaderProgram);
         gl2.glValidateProgram(shaderProgram);
-
-        
-        textureLoc = gl2.glGetUniformLocation(shaderProgram, "u_texture");
-        resolutionLoc = gl2.glGetUniformLocation(shaderProgram, "u_resolution");
-        thresholdLoc = gl2.glGetUniformLocation(shaderProgram, "u_threshold");
-        spreadLoc = gl2.glGetUniformLocation(shaderProgram, "u_bloomSpread");
-        intensityLoc = gl2.glGetUniformLocation(shaderProgram, "u_bloomIntensity");
 
 
         gl2.glGenFramebuffers(1, frameBuffer, 0);
@@ -399,11 +402,7 @@ public class Renderer {
         gl2.glBindFramebuffer(GL.GL_FRAMEBUFFER, 0);
         gl2.glUseProgram(shaderProgram);
         // After glUseProgram(shaderProgram):
-        gl2.glUniform1i(textureLoc, 0); // sampler uses texture unit 0
-        gl2.glUniform2f(resolutionLoc, width, height);
-        gl2.glUniform1f(thresholdLoc, 0.5f);
-        gl2.glUniform1f(spreadLoc, 2.0f);
-        gl2.glUniform1f(intensityLoc, 0.1f);
+        bloomShader.setUniforms(gl2);
 
         textureQuad2D(gl2, renderedTexture[0], 0, height - blackBarHeight, width, -height);
         

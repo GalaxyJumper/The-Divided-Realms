@@ -1,5 +1,25 @@
 package gui;
 
+import com.jogamp.opengl.GL2;
+import com.jogamp.opengl.GLUniformData;
+
 public class Shader {
-    
+    int shaderId;
+    GLUniformData[] uniformVals;
+
+    public Shader(int shaderId, GLUniformData[] uniformVals){
+        this.shaderId = shaderId;
+        this.uniformVals = uniformVals;
+
+    }
+
+    public void setUniforms(GL2 gl2){
+        for(int i = 0; i < uniformVals.length; i++){
+            gl2.glUniform(uniformVals[i]);
+        }
+    }
+    public int getID(){
+        System.out.println("Shader id: " + shaderId);
+        return shaderId;
+    }
 }
