@@ -220,7 +220,8 @@ public class Renderer {
         gl2.glAttachShader(shaderProgram, vertShader.getID());
         gl2.glLinkProgram(shaderProgram);
         gl2.glValidateProgram(shaderProgram);
-
+        
+        bloomShader.resolveUniforms(shaderProgram, gl2);
 
         gl2.glGenFramebuffers(1, frameBuffer, 0);
         gl2.glBindFramebuffer(GL2.GL_FRAMEBUFFER, frameBuffer[0]);
@@ -258,7 +259,7 @@ public class Renderer {
 
         try {
             playerIdle = Images.readSpriteSheet(Images.getImage("player1Idle"), glprofile, 2, 2);
-            bgTexture = Renderer.getTextureFromFile(new File("img/Imagation.png"));
+            bgTexture = Renderer.getTextureFromFile(new File("img/misc/Imagation.png"));
             mapTextures = new Texture[Map.currentMap().getHeightChunks()][Map.currentMap().getWidthChunks()][Map.HEIGHT];
             
             for(int y = 0; y < mapTextures.length; y++){
@@ -393,6 +394,8 @@ public class Renderer {
                 }
             }
         }
+        ParticleSystem.drawParticles(gl2);
+
         CookingSystem.drawUI(gl2);
         CookingSystem.updateRequiringGL(gl2);
         Player.updateRequiringGL(gl2);
@@ -811,6 +814,11 @@ public class Renderer {
     public static void textureQuad(GL2 gl, Texture texture, float[] tr, float[] tl, float[] bl, float[] br){
         gl.glBindTexture(GL2.GL_TEXTURE_2D, texture.getTextureObject());
 
+        
+        
+        gl.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_NEAREST);
+        gl.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_NEAREST);
+
         gl.glEnableClientState(GL2.GL_VERTEX_ARRAY);
         gl.glEnableClientState(GL2.GL_TEXTURE_COORD_ARRAY);
 
@@ -1098,14 +1106,11 @@ public class Renderer {
                 Image tileImage = (Image)Images.getImage(chunk.getTileAt(x / 24, y / 24));
                 // if water, add sand to the layer below
                 if(chunk.getTileAt(x / 24, y / 24).startsWith("water")){
-                    // graphics[mapHeight - 1].drawImage(
-                    //     Images.getImage("sand"), 
-                    //     x, 
-                    //     y, 
-                    //     null
-                    // );
-                    // isLayerEmpty[mapHeight - 1] = false;
                     tileImage = new BufferedImage(24, 24, BufferedImage.BITMASK);
+                }
+                if(chunk.getTileAt(x / 24, y / 24).equals("grass")) {
+                    int grassVariation = (int)(Math.random() * 3 + 1);
+                    tileImage = Images.getImage("grass" + grassVariation + "-toned");
                 }
                 graphics[mapHeight].drawImage(
                     tileImage,

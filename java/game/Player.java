@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import com.jogamp.opengl.GL2;
 
 import cooking.CookingSystem;
+import gui.ParticleSystem;
 import gui.Renderer;
 
 public class Player {

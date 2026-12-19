@@ -13,6 +13,7 @@ import game.Sounds;
 import gui.Renderer;
 import game.GameLoop;
 import gui.Images;
+import gui.ParticleSystem;
 
 public class Slime extends Enemy{
     private double[] pathfindingTarget = new double[2];
@@ -29,11 +30,14 @@ public class Slime extends Enemy{
 
     private int animationTimeOffset = (int)(Math.random() * 1500.0);
 
+    private boolean spawnedSlimeJumpParticles = false;
+
     public Slime(double x, double y){
         super(x, y);
         this.damage = 75;
         this.maxHealth = 100;
         this.pathfindingTarget = new double[]{x, y};
+        hitbox = new double[]{xPos + 0.1, yPos + 0.2, 0.8, 0.8};
     }
 
     @Override
@@ -47,13 +51,21 @@ public class Slime extends Enemy{
             yVel *= 1 - (0.05 * GameLoop.deltaTime);
             xVel *= 1 - (0.05 * GameLoop.deltaTime);
         }
-        hitbox = new double[]{xPos - 0.5, yPos - 0.5, 1, 1};
+        hitbox = new double[]{xPos, yPos, 1, 1};
 
         double distanceToTarget = GameLoop.dist(xPos, yPos, pathfindingTarget[0], pathfindingTarget[1]);
         distanceToTarget = Math.min(2, distanceToTarget);
         // Set velocity as a vector pointing in the direction of the target
-        yVel += 0.001 * (pathfindingTarget[1] - yPos) * distanceToTarget * GameLoop.deltaTime;
-        xVel += 0.001 * (pathfindingTarget[0] - xPos) * distanceToTarget * GameLoop.deltaTime;
+        yVel += 
+            0.001 
+            * Math.copySign( Math.max(pathfindingTarget[1] - yPos, 3), pathfindingTarget[1] - yPos)
+            * distanceToTarget 
+            * GameLoop.deltaTime;
+        xVel += 
+            0.001 
+            * Math.copySign(Math.max(pathfindingTarget[0] - xPos, 3), pathfindingTarget[0] - xPos)
+            * distanceToTarget 
+            * GameLoop.deltaTime;
 
         int currentFrame = (int)Math.floor(Math.abs(now + animationTimeOffset) / 100 % 7);
 
@@ -72,6 +84,7 @@ public class Slime extends Enemy{
                 pathfindingTarget[1] = yPos + Math.random() * 10 - 5;
             }
         }
+        
         for(int i = 0; i < GameLoop.getEnemies().size(); i++){
             // Separate slimes from each other if they are too close together
             if(GameLoop.getEnemies().get(i) != this && GameLoop.getEnemies().get(i).getClass().getSimpleName().equals("Slime")){

@@ -17,6 +17,7 @@ import enemies.Bee;
 import enemies.Enemy;
 import enemies.Slime;
 import gui.Camera;
+import gui.ParticleSystem;
 
 public class GameLoop {
     public static final float ONE_OVER_SQRT2 = (float)(1f / Math.sqrt(2));
@@ -72,6 +73,7 @@ public class GameLoop {
 
 
                     Camera.update(Player.getxPos(), Player.getyPos());
+                    ParticleSystem.updateParticles();
                     for(int i = 0; i < enemies.size(); i++){
                         if(rectangleCollide(enemies.get(i).getHitbox(), Player.getAttackHitbox())){
                             double distanceToTarget = GameLoop.dist(enemies.get(i).getxPos(), enemies.get(i).getyPos(), Player.getxPos(), Player.getyPos());
@@ -79,13 +81,31 @@ public class GameLoop {
                             if((int)System.currentTimeMillis() - Player.getLastAttack() < 80 && (int)System.currentTimeMillis() - Player.getLastAttack() > 60){
                                 enemies.get(i).applyDamage(20);
                                 enemies.get(i).applyVelocity(
-                                    (0.2 * (enemies.get(i).getxPos() - Player.getxPos()) / distanceToTarget) + Player.getxVel() * 0.4,
-                                    (0.2 * (enemies.get(i).getyPos() - Player.getyPos()) / distanceToTarget) + Player.getyVel() * 0.4
+                                    (0.5 * (enemies.get(i).getxPos() - Player.getxPos()) / distanceToTarget) * GameLoop.deltaTime + Player.getxVel() * 0.4 * GameLoop.deltaTime,
+                                    (0.5 * (enemies.get(i).getyPos() - Player.getyPos()) / distanceToTarget) * GameLoop.deltaTime + Player.getyVel() * 0.4 * GameLoop.deltaTime
                                 );
+                                if(enemies.get(i).getClass().getCanonicalName().equals("enemies.Slime"))
+                                    ParticleSystem.spawnParticleGroup(
+                                        enemies.get(i).getxPos() + 0.5, 
+                                        0.5, 
+                                        enemies.get(i).getyPos() + 0.5, 
+                                        new double[] {enemies.get(i).getxVel(), 0.1, enemies.get(i).getyVel()},
+                                        5, 0.5, 0.05
+                                    );
                             }
                             if((int)System.currentTimeMillis() - Player.getLastSpecialAttack() < 80 && (int)System.currentTimeMillis() - Player.getLastSpecialAttack() > 60){
                                 enemies.get(i).applyDamage(40);
                                 enemies.get(i).applyVelocity((0.2 * (enemies.get(i).getxPos() - Player.getxPos()) / distanceToTarget) + Player.getxVel() * 1.0, (0.2 * (enemies.get(i).getyPos() - Player.getyPos()) / distanceToTarget) + Player.getyVel() * 1.0);
+                                
+                                if(enemies.get(i).getClass().getCanonicalName().equals("enemies.Slime"))
+                                    ParticleSystem.spawnParticleGroup(
+                                        enemies.get(i).getxPos() + 0.5, 
+                                        0.5, 
+                                        enemies.get(i).getyPos() + 0.5, 
+                                        new double[] {enemies.get(i).getxVel(), 0.1, enemies.get(i).getyVel()},
+                                        5, 0.5, 0.05
+                                    );
+                                    
                             }
                         }
                         

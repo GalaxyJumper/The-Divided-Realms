@@ -54,6 +54,13 @@ public abstract class Enemy {
     public double getDamage(){
         return damage;
     }
+    public double getxVel() {
+        return xVel;
+    }
+    public double getyVel() {
+        return yVel;
+    }
+
 
 
 }

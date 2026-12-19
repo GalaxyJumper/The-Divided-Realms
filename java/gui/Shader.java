@@ -18,6 +18,13 @@ public class Shader {
             gl2.glUniform(uniformVals[i]);
         }
     }
+    public void resolveUniforms(int shaderProgram, GL2 gl2){
+        for(int i = 0; i < uniformVals.length; i++){
+            uniformVals[i].setLocation(
+                gl2.glGetUniformLocation(shaderProgram, uniformVals[i].getName())
+            );
+        }
+    }
     public int getID(){
         System.out.println("Shader id: " + shaderId);
         return shaderId;
